@@ -2,9 +2,9 @@
 
 UIDE 4 ist die Desktop-Sitzung für UIOS auf Arch Linux. Das Paket basiert auf UIDE WebDE 0.3.3. Es enthält keine bootfähige Distribution. Sway verwaltet die nativen Fenster. WebKitGTK rendert die Oberfläche und die integrierten Apps. Die Oberfläche bleibt vorerst englisch.
 
-## RC5 ausprobieren
+## RC5 mit 3D-Hintergründen ausprobieren
 
-Das Release-Archiv enthält den Ordner `UIDE4-RC5`. Dort zuerst `bash install-uide.sh --check` ausführen. Die separate Datei `preview.html` läuft direkt im Browser. Einstellungen der Vorschau werden getrennt von der echten Sitzung gespeichert.
+Das Release-Archiv enthält den Ordner `UIDE4-RC5-3D`. Dort zuerst `bash install-uide.sh --check` ausführen. Die separate Datei `preview.html` läuft direkt im Browser. Einstellungen der Vorschau werden getrennt von der echten Sitzung gespeichert.
 
 Unter **Settings → Personalization** ein Bild und einen Icon-Stil wählen. **Profiles** speichert die Kombination. **Placement** gilt für neu geöffnete UIDE-Fenster. Bei einem zu schmalen Fenster die Position auf **Default** setzen und die App neu öffnen. Mit **Settings → Profiles → Restore** werden die Darstellung und Fensteroptionen zurückgesetzt. Gespeicherte Positionen lassen sich unter **Placement → Reset launch positions** löschen.
 
@@ -24,7 +24,7 @@ Labwc ist ein experimenteller Zusatz. Monitore über Settings → Display → Op
 
     bash update-desktop.sh
 
-Dieses Update setzt eine verwaltete UIDE-4-Installation voraus und sichert das alte Programmverzeichnis. Es ändert nur die Desktop-Dateien unter /usr/local/lib/uide. Pakete, Plymouth, GRUB und der Login-Manager bleiben unangetastet. Alle Dokumente speichern, die Sitzung vollständig abmelden und neu anmelden. In Settings → About muss UIOS · UIDE 4 RC5 stehen. Das Fenster aus run-window.sh reicht zum Testen der Web-Apps. Die echte native Fensterverwaltung funktioniert nur in der angemeldeten Sitzung.
+Dieses Update setzt eine verwaltete UIDE-4-Installation voraus und sichert das alte Programmverzeichnis. Es ändert nur die Desktop-Dateien unter /usr/local/lib/uide einschließlich der integrierten Hintergründe für Anmeldung und Sperrbildschirm. Pakete, Plymouth, GRUB und die Konfiguration des Login-Managers bleiben unangetastet. Alle Dokumente speichern, die Sitzung vollständig abmelden und neu anmelden. In Settings → About muss UIOS · UIDE 4 RC5 stehen. Das Fenster aus run-window.sh reicht zum Testen der Web-Apps. Die echte native Fensterverwaltung funktioniert nur in der angemeldeten Sitzung.
 
 ### Bedienung in RC5 unter Sway
 
@@ -50,7 +50,7 @@ Arbeit speichern und bei einem Upgrade den Installer am besten aus einer anderen
 
     bash install-uide.sh
 
-Der Installer aktualisiert eine verwaltete Installation unter /usr/local/lib/uide. Er speichert die vorherige Version, den Sitzungseintrag und den Starter unter /var/backups-uide-XXXXXXXX. Den tatsächlichen Sicherungspfad gibt er aus. Daten unter ~/.local/share/uide bleiben erhalten. Der Cursor wird mitinstalliert. Das optionale Symbolthema lässt sich mit bash UIDE-Icons/install-icons.sh separat installieren.
+Der Installer aktualisiert eine verwaltete Installation unter /usr/local/lib/uide einschließlich der integrierten Hintergründe für Anmeldung und Sperrbildschirm. Er speichert die vorherige Version, den Sitzungseintrag und den Starter unter /var/backups-uide-XXXXXXXX. Den tatsächlichen Sicherungspfad gibt er aus. Daten unter ~/.local/share/uide bleiben erhalten. Der Cursor wird mitinstalliert. Das optionale Symbolthema lässt sich mit bash UIDE-Icons/install-icons.sh separat installieren.
 
 Nach dem Abmelden im Anmeldebildschirm „UIOS · UIDE 4“ wählen. Der Starter uide-session bleibt derselbe. Bei bereits eingerichtetem UIDE-Login ist kein erneuter Austausch erforderlich. Nur nach erfolgreichem Test und mit funktionierendem TTY-Zugang den Login-Manager bei Bedarf mit sudo /usr/local/bin/uide-login --replace wechseln. Zurück mit Strg+Alt+F3, anmelden und sudo /usr/local/bin/uide-login --restore ausführen. Die Sperre nutzt swaylock.
 

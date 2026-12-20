@@ -16,6 +16,12 @@ with sync_playwright() as pw:
     for scene,pack in [('Ember','Ink'),('Flow','Flow'),('Aurora','Prism')]:
         click('scene:'+scene);click('pack:'+pack)
         assert p.evaluate('sceneName()')==scene
+        assert p.evaluate('''async () => {
+            const img=new Image();
+            img.src=studioScenes[sceneName()];
+            await img.decode();
+            return [img.naturalWidth,img.naturalHeight]
+        }''')==[3840,2160]
         assert p.evaluate("get('pack','Flow')")==pack
         p.wait_for_function('Array.from(document.images).every(i=>i.complete&&i.naturalWidth)')
     click('settings:Taskbar');click('hours:24h');click('option:hideSearch')

@@ -112,7 +112,7 @@ desktop=None
 screens=screen.Screens(DATA,run,sway,emit)
 deskitems=None
 deskprefs=[False,False,'']
-scenes={'Flow':'Flow.png','Aurora':'Aurora.jpg','Ember':'Ember.jpg'}
+scenes={'Flow':'Flow.jpg','Aurora':'Aurora.jpg','Ember':'Ember.jpg'}
 def styled_icon(appid):
     path=WEB/'icons'/(deskprefs[2]+appid+'.svg')
     return str(path if path.is_file() else WEB/'icons'/(appid+'.svg'))
@@ -344,7 +344,7 @@ def action(k,v):
         emit('accent',accent(p))
     elif k=='reset':
         (DATA/'wall').unlink(missing_ok=True)
-        GLib.idle_add(wallpaper,WEB/'Flow.png')
+        GLib.idle_add(wallpaper,WEB/'Flow.jpg')
         emit('accent','')
     elif k=='brightness': launch('brightnessctl','set',str(max(2,min(100,int(v))))+'%')
     elif k=='volume': launch('wpctl','set-volume','@DEFAULT_AUDIO_SINK@',str(max(0,min(100,int(v))))+'%')
@@ -436,7 +436,7 @@ def message(manager,val):
             except (OSError,ValueError):pass
         notes=DATA/'notes.txt'
         emit('places',[p.name for p in HOME.iterdir() if p.name in ['Desktop','Documents','Downloads','Pictures','Music','Videos'] and p.is_dir()])
-        emit('init',dict(windowed=windowed,scene=next((k for k,n in scenes.items() if WEB/n==bg),'Custom'),lab=lab,zoom=zoom,keyboard=(DATA/'keyboard').read_text() if (DATA/'keyboard').exists() else '',user=pwd.getpwuid(os.getuid()).pw_name,apps=catalog,notes=notes.read_text() if notes.exists() else '',accent=accent(bg) if bg!=WEB/'Flow.png' else ''))
+        emit('init',dict(windowed=windowed,scene=next((k for k,n in scenes.items() if WEB/n==bg),'Custom'),lab=lab,zoom=zoom,keyboard=(DATA/'keyboard').read_text() if (DATA/'keyboard').exists() else '',user=pwd.getpwuid(os.getuid()).pw_name,apps=catalog,notes=notes.read_text() if notes.exists() else '',accent=accent(bg) if bg!=WEB/'Flow.jpg' else ''))
         region(False)
     elif k=="notes":
         (DATA/"notes.tmp").write_text(v)
@@ -458,7 +458,7 @@ def activate(app):
     if not windowed and not lab and (DATA/'keyboard').exists():
         k=(DATA/'keyboard').read_text()
         if k in ('at','de','us','gb','tr'):sway('input type:keyboard xkb_layout '+k)
-    bg=WEB/'Flow.png'
+    bg=WEB/'Flow.jpg'
     if (DATA/'wall').exists():
         try:
             choice=(DATA/'wall').read_text()

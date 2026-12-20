@@ -1,4 +1,4 @@
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#04143455,#08163085),url(Flow.png) center/cover fixed;font:15px Inter,"Segoe UI",sans-serif;color:white;display:grid;place-items:center}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#04143455,#08163085),url(Flow.jpg) center/cover fixed;font:15px Inter,"Segoe UI",sans-serif;color:white;display:grid;place-items:center}
 .brand,footer{position:fixed;left:36px;right:36px;display:flex;align-items:center;gap:12px;font-weight:600}.brand{top:26px;font-size:21px;letter-spacing:1px}.brand img{width:37px}
 main{text-align:center}time{font-size:clamp(46px,8vh,92px);font-weight:550;letter-spacing:-3px;font-variant-numeric:tabular-nums}#date{margin:3px 0 28px;font-size:17px}
 section{width:min(380px,92vw);padding:30px 34px 18px;border-radius:20px;box-shadow:0 24px 80px #001c5a50;border:1px solid #ffffff47;background:#14284d80;backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px)}

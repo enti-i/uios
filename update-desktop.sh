@@ -25,8 +25,12 @@ rollback(){
 }
 trap rollback ERR
 sudo install -m644 web/icons/*.svg "$base/web/icons/"
-sudo install -m644 web/{studio.js,Aurora.jpg,Ember.jpg,windows.js,uios.js,built.json,shell.js,extras.js,uide-style.css,index.html} "$base/web/"
+sudo install -m644 web/{studio.js,Flow.jpg,Aurora.jpg,Ember.jpg,windows.js,uios.js,built.json,shell.js,extras.js,uide-style.css,index.html} "$base/web/"
 sudo install -m644 session/{config,screen.py,desktop.py,services.py,cloud.py,host.py} "$base/session/"
 sudo install -m755 session/send "$base/session/"
+sudo install -m755 session/lock "$base/session/"
+if [[ -f $base/login/login.css ]]; then
+ sudo install -m644 login/{Flow.jpg,login.css} "$base/login/"
+fi
 trap - ERR
 echo "UIOS · UIDE 4 RC5 installed. Save work, log out completely and log back in."

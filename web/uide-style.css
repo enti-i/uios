@@ -2,7 +2,7 @@
  color-scheme:dark; --accent:#60cdff; --bg:#1b202b; --fg:#f6f8ff; --sub:#bdc6da;
  --acrylic:rgba(25,31,45,.92); --stroke:rgba(255,255,255,.09);
  --tile:#ffffff0b; --hover:#ffffff18; --shadow:0 20px 60px #01041666,0 3px 12px #01041635;
- --motion:220ms cubic-bezier(.16,.88,.25,1.08); --wall:url(Flow.png);
+ --motion:220ms cubic-bezier(.16,.88,.25,1.08); --wall:url(Flow.jpg);
  font:14px Inter,"Segoe UI Variable",Cantarell,"Noto Sans",sans-serif;
  color:var(--fg);font-variant-numeric:tabular-nums
 }

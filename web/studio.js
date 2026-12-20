@@ -1,5 +1,5 @@
 'use strict';
-const studioScenes={Flow:typeof flowURL==='string'?flowURL:'Flow.png',Aurora:'Aurora.jpg',Ember:'Ember.jpg'};
+const studioScenes={Flow:typeof flowURL==='string'?flowURL:'Flow.jpg',Aurora:'Aurora.jpg',Ember:'Ember.jpg'};
 const iconStyles=['Flow','Prism','Ink'];
 const iconPrefix=(pack=get('pack','Flow'))=>iconStyles.slice(1).includes(pack)?pack+'-':'';
 const effectKeys=['flat','squareCorners','accentBorder','noMica','largeTargets','underlineLinks','focusRing','largePointer'];

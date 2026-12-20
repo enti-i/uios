@@ -6,7 +6,7 @@ entry=/usr/share/wayland-sessions/uide.desktop
 bin=/usr/local/bin/uide-session
 pkgs=(python-requests python-google-auth-oauthlib plymouth greetd flatpak grim slurp wl-clipboard libpulse gvfs libreoffice-fresh sway swaybg swaylock xorg-xwayland foot thunar gtk4 gtk4-layer-shell webkitgtk-6.0 python python-gobject python-cairo python-pillow inter-font noto-fonts xdg-utils xdg-desktop-portal-wlr xdg-desktop-portal-gtk polkit-gnome networkmanager nm-connection-editor bluez bluez-utils blueman brightnessctl playerctl gammastep pavucontrol wireplumber pipewire util-linux)
 if [[ ${1:-} == --check ]]; then
- for f in login/{index.html,login.css,login.js,greeter.py,launch,switch,config,greetd.toml} branding/{boot.sh,uios/uios.plymouth,uios/watermark.png,uios/throbber-0047.png,UIDE-Cursor/cursors/left_ptr} session/{services.py,screen.py,desktop.py,cloud.py,lock} web/vendor/{xterm.js,xterm.css,addon-fit.js} web/{studio.js,Aurora.jpg,Ember.jpg,index.html,windows.js,uios.js,built.json,symbols.js,extras.js,shell.js,uide-style.css,Flow.png} session/{start,send,supervise,config,host.py,notifications.py,uide.desktop}; do
+ for f in login/{index.html,login.css,login.js,greeter.py,launch,switch,config,greetd.toml} branding/{boot.sh,uios/uios.plymouth,uios/watermark.png,uios/throbber-0047.png,UIDE-Cursor/cursors/left_ptr} session/{services.py,screen.py,desktop.py,cloud.py,lock} web/vendor/{xterm.js,xterm.css,addon-fit.js} web/{studio.js,Aurora.jpg,Ember.jpg,index.html,windows.js,uios.js,built.json,symbols.js,extras.js,shell.js,uide-style.css,Flow.jpg} session/{start,send,supervise,config,host.py,notifications.py,uide.desktop}; do
   test -s "$f" || { echo "Missing $f"; exit 1; }
  done
  echo "Source files present. Required Arch packages:"
@@ -51,9 +51,9 @@ sudo install -m644 branding/UIDE-Cursor/index.theme "$cursor/"
 sudo install -m644 branding/UIDE-Cursor/cursors/left_ptr "$cursor/cursors/"
 for name in default arrow top_left_arrow left-arrow;do sudo ln -sfn left_ptr "$cursor/cursors/$name";done
 sudo install -d "$base"/{web/icons,web/vendor,session,theme,login} /usr/local/bin /usr/share/wayland-sessions
-sudo install -m644 web/{studio.js,Aurora.jpg,Ember.jpg,index.html,windows.js,uios.js,built.json,symbols.js,extras.js,shell.js,uide-style.css,Flow.png} "$base/web/"
+sudo install -m644 web/{studio.js,Aurora.jpg,Ember.jpg,index.html,windows.js,uios.js,built.json,symbols.js,extras.js,shell.js,uide-style.css,Flow.jpg} "$base/web/"
 sudo install -m644 web/vendor/* "$base/web/vendor/"
-sudo install -m644 login/{index.html,login.css,login.js,greeter.py,config,greetd.toml,Flow.png,logo.svg} "$base/login/"
+sudo install -m644 login/{index.html,login.css,login.js,greeter.py,config,greetd.toml,Flow.jpg,logo.svg} "$base/login/"
 sudo install -m755 login/launch "$base/login/"
 sudo install -m755 login/switch /usr/local/bin/uide-login
 sudo install -m644 web/icons/*.svg "$base/web/icons/"

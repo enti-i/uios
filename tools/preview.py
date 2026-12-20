@@ -9,10 +9,10 @@ def data(path,mime):
     return 'data:'+mime+';base64,'+b64encode(path.read_bytes()).decode()
 icons={p.stem:data(p,'image/svg+xml') for p in (web/'icons').glob('*.svg')}
 html=(web/'index.html').read_text()
-css=(web/'uide-style.css').read_text().replace('url(Flow.png) center','var(--wall) center')
+css=(web/'uide-style.css').read_text().replace('url(Flow.jpg) center','var(--wall) center')
 # A large data URI exceeds the CSS custom-property length limit in Chromium.
-css=css.replace('url(Flow.png)','none')
-wall=data(web/'Flow.png','image/png').split(',')[1]
+css=css.replace('url(Flow.jpg)','none')
+wall=data(web/'Flow.jpg','image/jpeg').split(',')[1]
 css+='\n'+(web/'vendor/xterm.css').read_text()
 scripts=[]
 hashes=[]
@@ -25,7 +25,7 @@ for filename in re.findall(r'<script defer src="([^"]+)"></script>',html):
     if filename=='shell.js':
         code=code.replace('const native=window.webkit?.messageHandlers?.uide;', 'const native=null;')
         code=code.replace('const native=null;', '''const native=null;
-const flowURL=URL.createObjectURL(new Blob([Uint8Array.from(atob("'''+wall+'''"), c=>c.charCodeAt(0))], {type:'image/png'}));
+const flowURL=URL.createObjectURL(new Blob([Uint8Array.from(atob("'''+wall+'''"), c=>c.charCodeAt(0))], {type:'image/jpeg'}));
 document.documentElement.style.setProperty('--wall','url('+flowURL+')');''')
         code=code.replace('const icon=k=>', 'const embeddedIcons='+json.dumps(icons,sort_keys=True)+';\nconst icon=k=>')
         code=code.replace("`icons/${k==='File manager'?'Files':k}.svg`","embeddedIcons[k==='File manager'?'Files':k]").replace("'icons/App.svg'","embeddedIcons.App")

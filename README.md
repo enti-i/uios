@@ -3,12 +3,24 @@
   <h1>UIOS · UIDE 4</h1>
   <p>Ein Linux-Desktop mit Web-Oberfläche für Arch Linux</p>
   <p><strong>Release Candidate 5</strong> · Wayland · WebKitGTK · Sway · Labwc</p>
-  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-UIDE4-RC5.tar.gz">RC5 herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
+  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-UIDE4-RC5-3D.tar.gz">RC5 mit 3D-Wallpapern herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
 </div>
 
 ![UIDE 4 mit geöffnetem Startmenü und zentrierter Taskleiste](docs/screenshots/start.jpg)
 
 **UIDE** steht für *Unified Interface Desktop Environment*. Die Desktop-Sitzung für UIOS verbindet eine Web-Oberfläche mit nativen Linux-Programmen. Du kannst UIDE auf einem bestehenden System installieren oder die Oberfläche im Browser ausprobieren. RC5 ist experimentell. Eine bootfähige ISO gehört nicht zu diesem Release.
+
+## Drei gerenderte 4K-Hintergründe
+
+| [Flow](web/Flow.jpg) | [Aurora](web/Aurora.jpg) | [Ember](web/Ember.jpg) |
+| --- | --- | --- |
+| ![Blaue Falten aus gebogenen Bändern](web/Flow.jpg) | ![Polarlicht über einem Bergsee](web/Aurora.jpg) | ![Kupferfarbene Ringe](web/Ember.jpg) |
+
+Alle drei Motive entstehen aus berechneten 3D-Flächen mit einem eigenen [C++-Renderer](tools/wallpapers.cpp). Die Szenen werden mit 7680 × 4320 Pixeln gerendert und auf 3840 × 2160 Pixel verkleinert. Aurora kombiniert ein Dreiecksnetz mit prozeduralen Lichtern und einer Spiegelung im Wasser.
+
+**Settings → Personalization** wechselt den Hintergrund. Gespeicherte Motivnamen bleiben gültig. Für Updates aus dem bisherigen RC5 das neue Archiv oben herunterladen, entpacken und im Ordner `UIDE4-RC5-3D` den Befehl `bash update-desktop.sh` ausführen. Anschließend abmelden und erneut anmelden. Die ursprüngliche GitHub-Vorabversion bleibt archiviert.
+
+Wer die Grafiken selbst erzeugen möchte, führt `bash tools/render-wallpapers.sh` mit einem C++17-Compiler, ImageMagick und Python 3 aus. Das Skript ersetzt die drei mitgelieferten Bilder, die Kopie für die Anmeldung und die eingebetteten Bilder in der HTML-Vorschau.
 
 ## Neu in RC5
 
@@ -58,7 +70,7 @@ Der erste Test prüft die Projektdateien. Der Fenstermodus benötigt GTK4, WebKi
 | Bestehende UIDE-4-Installation aktualisieren | `bash update-desktop.sh` |
 | Zusätzlich die experimentelle Labwc-Sitzung installieren | `bash install-labwc.sh` |
 
-**Vor der Installation** die [Anleitung](INSTALL.de.md) lesen. Der Hauptinstaller führt ein vollständiges Systemupdate mit pacman aus. Bei Paketkonflikten abbrechen und keine Dateien zwangsweise überschreiben. Nach dem Update vollständig abmelden und am Login die gewünschte Sitzung wählen. Die [SHA-256-Prüfsumme](downloads/SHA256SUMS) gehört zum unveränderten RC5-Archiv.
+**Vor der Installation** die [Anleitung](INSTALL.de.md) lesen. Der Hauptinstaller führt ein vollständiges Systemupdate mit pacman aus. Bei Paketkonflikten abbrechen und keine Dateien zwangsweise überschreiben. Nach dem Update vollständig abmelden und am Login die gewünschte Sitzung wählen. Die [SHA-256-Prüfsumme](downloads/SHA256SUMS) gehört zum aktuellen RC5-3D-Archiv.
 
 ### Fenstersteuerung
 
