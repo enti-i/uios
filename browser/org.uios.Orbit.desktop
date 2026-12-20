@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=UIOS Orbit
+GenericName=Web Browser
+Exec=/usr/local/bin/uide-browser %U
+Icon=org.uios.Orbit
+Type=Application
+Categories=Network;WebBrowser;
+MimeType=x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=org.uios.Orbit
+Terminal=false
+Actions=Private;
+
+[Desktop Action Private]
+Name=New private window
+Exec=/usr/local/bin/uide-browser --private

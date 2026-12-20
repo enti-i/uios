@@ -1,30 +1,34 @@
 # UIOS · UIDE 4.0 RC5
 
-UIDE 4 ist die Desktop-Sitzung für UIOS auf Arch Linux. Das Paket basiert auf UIDE WebDE 0.3.3. Es enthält keine bootfähige Distribution. Sway verwaltet die nativen Fenster. WebKitGTK rendert die Oberfläche und die integrierten Apps. Die Oberfläche bleibt vorerst englisch.
+UIDE 4 ist die Desktop-Sitzung für UIOS auf Arch Linux. Das Paket basiert auf UIDE WebDE 0.3.3. Es enthält keine bootfähige Distribution. Labwc verwaltet in der Standardsitzung die nativen Fenster. WebKitGTK rendert die Oberfläche und die integrierten Apps. Die Oberfläche bleibt vorerst englisch.
 
 ## RC5 mit 3D-Hintergründen ausprobieren
 
-Das Release-Archiv enthält den Ordner `UIDE4-RC5-3D`. Dort zuerst `bash install-uide.sh --check` ausführen. Die separate Datei `preview.html` läuft direkt im Browser. Einstellungen der Vorschau werden getrennt von der echten Sitzung gespeichert.
+Das Release-Archiv enthält den Ordner `UIDE4-RC5-Orbit`. Dort zuerst `bash install-uide.sh --check` ausführen. Die separate Datei `preview.html` läuft direkt im Browser. Einstellungen der Vorschau werden getrennt von der echten Sitzung gespeichert.
 
 Unter **Settings → Personalization** ein Bild und einen Icon-Stil wählen. **Profiles** speichert die Kombination. **Placement** gilt für neu geöffnete UIDE-Fenster. Bei einem zu schmalen Fenster die Position auf **Default** setzen und die App neu öffnen. Mit **Settings → Profiles → Restore** werden die Darstellung und Fensteroptionen zurückgesetzt. Gespeicherte Positionen lassen sich unter **Placement → Reset launch positions** löschen.
 
-## Maximieren unter RC5
+## Verwaltete UIDE-4-Installation aktualisieren
 
-Für den Test der App-eigenen Titelleisten gibt es eine alternative, separat auswählbare Sitzung. Bei bereits installiertem UIDE 4 im entpackten Ordner ausführen
-
-    bash install-labwc.sh
-
-Das Skript installiert labwc, libxfce4windowing, gtk3 und wdisplays über pacman, aktualisiert den gemeinsamen Desktop und fügt „UIOS · UIDE 4 (Labwc)“ als Sitzung hinzu. Nach vollständigem Abmelden diese Sitzung am Anmeldebildschirm wählen. Alternativ aus einer frischen TTY nach dem Abmelden mit /usr/local/lib/uide/session/lab/start starten. Zum Zurückwechseln am Login wieder „UIOS · UIDE 4“ wählen. GRUB, Plymouth und die Standardauswahl des Anmeldebildschirms bleiben unverändert.
-
-Unter Labwc sind Alt + F10 und Super + ↑ direkt an ToggleMaximize gebunden. Super + ↓ stellt die Fenstergröße wieder her. Diese Kürzel gelten für native Fenster. Integrierte Web-Apps über den Knopf oder Doppelklick auf den Titel steuern. Die Shell fordert keine zweite Knopfleiste an. Manche Programme liefern keine Titelleiste oder lassen keine Größenänderung zu.
-
-Labwc ist ein experimenteller Zusatz. Monitore über Settings → Display → Open displays konfigurieren. Sway-Profile werden dort nicht geladen. Tastaturlayouts gelten ab der nächsten Anmeldung. Native Fenster mit Super + Links/Rechts anordnen. Für Screenshots Bereich oder Bildschirm wählen. Die Sway-Arbeitsplatzsteuerung und die Diagnose diagnose-windows.sh gelten nur für Sway. Keine Live-Tests unter Labwc oder Sway in der Build-Umgebung.
-
-## UIDE 4 aktualisieren (RC1 bis RC4)
+Im entpackten Ordner als normaler Benutzer ausführen
 
     bash update-desktop.sh
 
-Dieses Update setzt eine verwaltete UIDE-4-Installation voraus und sichert das alte Programmverzeichnis. Es ändert nur die Desktop-Dateien unter /usr/local/lib/uide einschließlich der integrierten Hintergründe für Anmeldung und Sperrbildschirm. Pakete, Plymouth, GRUB und die Konfiguration des Login-Managers bleiben unangetastet. Alle Dokumente speichern, die Sitzung vollständig abmelden und neu anmelden. In Settings → About muss UIOS · UIDE 4 RC5 stehen. Das Fenster aus run-window.sh reicht zum Testen der Web-Apps. Die echte native Fensterverwaltung funktioniert nur in der angemeldeten Sitzung.
+Das Skript fordert über pacman bei Bedarf labwc, libxfce4windowing, gtk3, wdisplays und mpv an. Wenn pacman einen Dateikonflikt meldet, abbrechen und die Meldung prüfen. Nach dem Paketcheck sichert der Installer die betroffenen Programmdateien unter dem ausgegebenen Pfad in /var/backups-uide-XXXXXXXX. Bei einem Fehler beim Kopieren versucht er die alten Dateien wiederherzustellen. Die Paketinstallation bleibt bestehen. GRUB, Plymouth, die Auswahl des Login-Managers und Nutzerdaten werden durch diesen Update-Befehl nicht geändert.
+
+Alle Dokumente speichern, vollständig abmelden und am Login **UIOS · UIDE 4** auswählen. Der Eintrag sowie `uide-session` starten Labwc. Als Alternative steht **UIOS · UIDE 4 (Sway)** bereit. In einer freien TTY nach dem Abmelden ist auch `uide-session --sway` möglich. Die neue Sitzungskonfiguration gilt nur für UIDE. Andere Desktops behalten ihre bisherige Auswahl.
+
+## Browser, Player und Cursor
+
+- **Orbit** startet mit Super+B, dem Browser-Symbol oder `uide-browser`. Strg+L fokussiert die Adressleiste. Strg+T öffnet einen Tab, Strg+W schließt ihn, Strg+D setzt ein Lesezeichen, Strg+H zeigt den Verlauf, Strg+F sucht auf der Seite. Strg+Umschalt+N öffnet ein privates Fenster. Die Suchmaschine ist DuckDuckGo. Normale Profile liegen unter `$XDG_DATA_HOME/uide-orbit`, standardmäßig `~/.local/share/uide-orbit`. Private Fenster halten ihre Daten im Speicher. Downloads bleiben auf der Festplatte. Orbit verweigert Anfragen nach zusätzlichen Website-Berechtigungen wie Kamera und Mikrofon. Der bisherige globale Browser bleibt eingestellt.
+- **Pulse** startet mit Super+P, dem App-Eintrag, beim Öffnen gängiger Audio- und Videodateien in UIDE Files oder mit `uide-player "/Pfad/zum/Film.mkv"`. Strg+O öffnet Dateien, Strg+N einen HTTP-, HTTPS- oder RTSP-Stream. Strg+L zeigt die Warteschlange. Dateien per Drag-and-drop hinzufügen, mit dem Pfeil nach oben verschieben oder mit × aus der Liste entfernen. Leertaste pausiert und F wechselt ins Vollbild. Unter Tracks Tonspuren, Untertitel und Kapitel wählen. Strg+S lädt eine Untertiteldatei. Rechtsklick öffnet Adjust mit Geschwindigkeit, Ton- und Untertitelversatz, Bildwerten, Zoom, Drehung, A/B-Schleife und Einzelbildern. Ein Klick auf den Wert setzt ihn zurück. Screenshots werden im Bilderordner unter Pulse abgelegt. Beim Schließen speichert mpv die Wiedergabeposition unter `$XDG_STATE_HOME/uide-pulse/resume`, standardmäßig `~/.local/state/uide-pulse/resume`. Die unterstützten Formate hängen vom lokalen mpv-Build ab. Die Steuerelemente sind in Lua implementiert.
+- **Prism** wird unter `/usr/share/icons/UIDE-Prism` installiert. UIDE setzt für beide Sitzungen XCURSOR_THEME und XCURSOR_SIZE auf UIDE-Prism und 32. Das Theme liefert 24, 32, 40, 48 und 64 Pixel sowie zwei animierte Wartezeiger. Programme mit eigener Cursorverwaltung können davon abweichen.
+
+## Maximieren unter Labwc
+
+Unter Labwc sind Alt + F10 und Super + ↑ direkt an ToggleMaximize gebunden. Super + ↓ stellt die Fenstergröße wieder her. Diese Kürzel gelten für native Fenster. Integrierte Web-Apps über den Knopf oder Doppelklick auf den Titel steuern. Die Shell fordert keine zweite Knopfleiste an. Manche Programme liefern keine Titelleiste oder lassen keine Größenänderung zu.
+
+Monitore über Settings → Display → Open displays konfigurieren. Sway-Profile werden dort nicht geladen. Tastaturlayouts gelten ab der nächsten Anmeldung. Native Fenster mit Super + Links/Rechts anordnen. Für Screenshots Bereich oder Bildschirm wählen. Die Sway-Arbeitsplatzsteuerung und die Diagnose diagnose-windows.sh gelten nur für Sway. Keine Live-Tests unter Labwc oder Sway in der Build-Umgebung.
 
 ### Bedienung in RC5 unter Sway
 
@@ -96,3 +100,8 @@ Im Terminal kopiert Strg+Umschalt+C die Auswahl und Strg+Umschalt+V fügt über 
 ## Prüfungen
 
 tests/test2.py, tests/fixtures.py, tests/ui4.py und tests/bridge.py nutzen Playwright mit Chromium und optional CHROMIUM als Pfad. tests/native.py und tests/system4.py benötigen Python mit GObject. tests/boot.py und tests/rollback.py simulieren Boot- und Login-Wechsel in temporären Ordnern. Tests mit simulierten Monitoren, WebKit-Brücke und Anbieterantworten ersetzen keine Prüfung an einem Arch-Rechner. Für diese RC-Version stehen reale Sway-/WebKit-Tests, Hotplug, Boot, Flathub und Live-Anmeldungen aus.
+
+
+### Zusätzliche Tests
+
+Im Projektordner prüfen `python3 tests/orbit.py` die Browserdaten, `python3 tests/prism.py` die Xcursor-Dateien mit libXcursor und `python3 tests/deploy.py` eine lokale Installation mit simuliertem Fehler. `lua tests/pulse.lua` testet die Pulse-Bedienung mit einer simulierten mpv-Schnittstelle. Für einen vollständigen Funktionstest unter Arch in der Labwc-Sitzung ein Video mit mehreren Tonspuren öffnen, Untertitel laden und auf eine andere Zeit springen. Danach das Fenster schließen, dieselbe Datei erneut öffnen und das Fortsetzen prüfen.

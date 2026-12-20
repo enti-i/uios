@@ -149,7 +149,7 @@ const placements={
  'Wide left':[0,0,.7,1],'Wide right':[.3,0,.7,1],
  'Narrow left':[0,0,.3,1],'Narrow right':[.7,0,.3,1]
 };
-const placeApps=built.filter(n=>n!=='Browser').sort();
+const placeApps=built.filter(n=>n!=='Browser'&&!(native&&n==='Media Player')).sort();
 function placeWindow(a,where){
  const f=frames.get(a);
  if(!f||!Object.hasOwn(placements,where))return;

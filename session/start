@@ -1,8 +1,7 @@
 #!/bin/sh
-export XCURSOR_THEME=UIDE-Cursor XCURSOR_SIZE=32
-export XDG_CURRENT_DESKTOP=sway XDG_SESSION_DESKTOP=uide XDG_SESSION_TYPE=wayland
-export GDK_BACKEND=wayland
-if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
- exec dbus-run-session -- sway -c /usr/local/lib/uide/session/config
-fi
-exec sway -c /usr/local/lib/uide/session/config
+set -eu
+case "${1:-}" in
+  --sway) exec /usr/local/lib/uide/session/start-sway ;;
+  ""|--labwc) exec /usr/local/lib/uide/session/lab/start ;;
+  *) echo 'Usage: uide-session [--sway|--labwc]' >&2; exit 2 ;;
+esac

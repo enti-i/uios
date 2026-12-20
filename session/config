@@ -14,10 +14,11 @@ input type:touchpad {
  tap enabled
  natural_scroll enabled
 }
-exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE
 exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
 exec /usr/local/lib/uide/session/supervise
 bindsym $mod+Return exec /usr/local/lib/uide/session/send Terminal
+bindsym $mod+b exec /usr/local/bin/uide-browser
 bindsym $mod+e exec /usr/local/lib/uide/session/send Files
 bindsym $mod+q exec /usr/local/lib/uide/session/send closeWindow
 bindsym $mod+f fullscreen toggle
@@ -60,10 +61,11 @@ bindsym $mod+Shift+9 move container to workspace number 9
 bindsym Print exec /usr/local/lib/uide/session/send Capture
 bindsym $mod+Shift+Return exec foot
 bindsym $mod+Up exec /usr/local/lib/uide/session/send maximize
-seat * xcursor_theme UIDE-Cursor 32
+seat * xcursor_theme UIDE-Prism 32
 bindsym $mod+Down exec /usr/local/lib/uide/session/send down
 bindsym $mod+d exec /usr/local/lib/uide/session/send desktopToggle
 bindsym $mod+k exec /usr/local/lib/uide/session/send palette
 bindsym $mod+g exec /usr/local/lib/uide/session/send grid
 floating_maximum_size -1 x -1
 bindsym Mod1+F10 exec /usr/local/lib/uide/session/send maximize
+bindsym $mod+p exec /usr/local/bin/uide-player

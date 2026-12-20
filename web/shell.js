@@ -9,7 +9,9 @@ const glyphs={search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',power:'M12
 const g=k=>`<svg class="glyph" viewBox="0 0 24 24"><path d="${glyphs[k]}"/></svg>`;
 const built=['Files','Photos','Media Player','Text Editor','Browser','Notes','Calendar','Terminal','Settings','Calculator','Clock','Tasks','Monitor','Weather','Network','Audio','Bluetooth','Paint','Capture','Office','Store','Welcome','Colors','Convert','Assistant','Focus','World Clock','Text Tools','Board','File Search','Workspaces'];
 const icon=k=>{const local=built.includes(k)||k==='Start'||k==='File manager';const a=local?null:catalog.find(a=>a.id===k);const key=k;if(local)k=iconPrefix()+(k==='File manager'?'Files':k);const src=local?`icons/${k==='File manager'?'Files':k}.svg`:a?.icon?.startsWith('data:image/png;base64,')?a.icon:'icons/App.svg';return `<img alt="" data-icon="${esc(key)}" src="${esc(src)}">`};
-const windowIcon=w=>icon(w.desktop||w.app);
+const isOrbit=w=>/^(org\.uios\.orbit|uide-browser|orbit[.]py)([.]desktop)?$/i.test(w.desktop||w.app||'');
+const isPulse=w=>/^(org\.uios\.pulse|uide-player)([.]desktop)?$/i.test(w.desktop||w.app||'');
+const windowIcon=w=>icon(isPulse(w)?'Media Player':isOrbit(w)?'Browser':w.desktop||w.app);
 const btn=(a,t,c='',title='')=>`<button data-a="${esc(a)}" class="${c}" title="${esc(title)}">${t}</button>`;
 let displayInfo=[];
 let state={},wins=[],catalog=[],user='Local user',notes=get('notes',''),menu='',z=5,active='',page=0,all=false,more=false,weather=get('weather','Weather'),accent='',files={path:'.',items:[]};
@@ -77,11 +79,11 @@ function tick(){
 function bar(){
  $('weather').innerHTML=btn('app:Weather',icon('Weather')+`<span class="clip">${esc(weather.slice(0,22))}</span>`);
  const offset=$('dock').scrollLeft; $('dock').innerHTML=btn('menu:start',icon('Start'),menu==='start'?'active':'','Start')+btn('search',g('search')+' Search','search')+btn('menu:tasks',g('view'),'','Task View')+
- [...new Set(['Files','Browser','Terminal','Notes','Settings',...get('pins',[]),...frames.keys()])].map(a=>btn('dock:'+a,icon(a),frames.has(a)?'running '+(active===a&&!frames.get(a).hidden?'active':''):'',a)).join('')+
+ [...new Set(['Files','Browser','Terminal','Notes','Settings',...get('pins',[]),...frames.keys()])].filter(a=>a!=='Browser'||!wins.some(isOrbit)).map(a=>btn('dock:'+a,icon(a),frames.has(a)?'running '+(active===a&&!frames.get(a).hidden?'active':''):'',a)).join('')+
  wins.map(w=>btn('focus:'+w.id,windowIcon(w),'running '+(w.focus?'active':''),w.title)).join('');
  $('dock').scrollLeft=offset; $('tray').innerHTML=btn('menu:overflow',g('up'),'','More')+btn('menu:quick',g('wifi')+g('bt')+g('sound')+g('battery'),'','Quick settings • '+(state.battery||''))+btn('menu:alerts','<span id="time"></span>'+ (alerts.length?g('bell'):''), '','Notifications and calendar')+btn('desktopToggle','','peek','Show / restore desktop');tick()
 }
-function apps(){return [...built.map(name=>({name,id:name})),...catalog]}
+function apps(){return [...built.map(id=>({name:id==='Browser'?'Orbit Browser':id==='Media Player'?'Pulse Media Player':id,id})),...catalog.filter(a=>!['org.uios.Orbit.desktop','org.uios.Pulse.desktop'].includes(a.id))]}
 function item(a,grid=false){return btn('app:'+a.id,icon(a.id)+`<span class="clip">${esc(a.name)}</span>`,grid?'app':'entry',a.name)}
 function start(){
  fly.innerHTML=`<div><input id="query" type="text" placeholder="Search apps, recent files and the web" autocomplete="off"><section id="results" class="stack"></section><div class="foot between"><button data-a="account" class="row" title="Switch account"><b class="avatar">${esc(user[0].toUpperCase())}</b>${esc(user)}</button>${btn('power',g('power'),'','Power')}</div></div>`;
@@ -128,7 +130,7 @@ function openApp(a){
  if(a==='Settings'&&!frames.has(a))settingsPage='Home';
  if(a==='File manager')a='Files';
  counts[a]=(counts[a]||0)+1;save('counts',counts);
- if(!built.includes(a)||['Browser'].includes(a)){
+ if(!built.includes(a)||a==='Browser'||(a==='Media Player'&&native)){
  hideApps();send(built.includes(a)?'system':'launch',a);return
  }
  dismiss();
@@ -593,7 +595,7 @@ function context(x,y,el,name=null){
  const nativeButton=el.closest('[data-a^="focus:"]'),di=el.closest('[data-di]');
  if(nativeButton){
  const id=nativeButton.dataset.a.slice(6),w=wins.find(t=>t.id===+id);
- opts=[['activate:'+id,'arrow-up-right','Show window']];
+ opts=[['activate:'+id,'arrow-up-right','Show window']];if(w&&isOrbit(w))opts.push(['app:Browser','plus','New Orbit window']);
  if(w?.ws!=='__i3_scratch')opts.push(['nativeMin:'+id,'minus','Minimize'],['nativeMax:'+id,'square',w?.maxed?'Restore':'Maximize']);
  opts.push(null,['kill:'+id,'x','Close window'])
  }else if(name||di){

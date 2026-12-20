@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+umask 077
+here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+if [ ! -f "$here/pulse.lua" ];then here=/usr/local/lib/uide/player;fi
+export UIDE_PULSE_DIR="$here"
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/uide-pulse"
+mkdir -p "$state/resume"
+pictures="$(xdg-user-dir PICTURES 2>/dev/null || true)"
+mkdir -p "${pictures:-$HOME/Pictures}/Pulse"
+exec mpv --no-config --load-scripts=no --osc=no --idle=yes --force-window=immediate \
+  --geometry=75%x70% --auto-window-resize=no --hwdec=auto-safe --drag-and-drop=append \
+  --screenshot-dir="${pictures:-$HOME/Pictures}/Pulse" --save-position-on-quit --resume-playback=yes --watch-later-dir="$state/resume" \
+  --wayland-app-id=org.uios.Pulse --x11-name=org.uios.Pulse --title='UIOS Pulse · ${media-title:Media Player}' \
+  --script="$here/pulse.lua" -- "$@"

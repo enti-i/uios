@@ -253,7 +253,7 @@ function openScene(i){
  const scene=get('scenes',[])[i];if(!scene)return;
  hideApps();
  for(const a of scene.apps){
- if(!built.includes(a.app)||a.app==='Browser')continue;
+ if(!built.includes(a.app)||a.app==='Browser'||(native&&a.app==='Media Player'))continue;
  openApp(a.app);
  const f=frames.get(a.app);f.classList.toggle('pinned',a.pin);
  normal(f,a.box);if(a.zone)tile(f,a.zone);if(a.max)maximize(f);else raise(a.app)

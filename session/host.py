@@ -19,6 +19,9 @@ if not windowed:from gi.repository import Gtk4LayerShell as Layer
 import services,screen,desktop as deskfiles,cloud
 ROOT=Path(__file__).resolve().parents[1]
 WEB=ROOT/'web'
+ORBIT=str(ROOT/'browser/orbit.py')
+PULSE=str(ROOT/'player/start')
+MEDIA=set('.mp4 .m4v .mkv .avi .wmv .flv .mov .webm .mpeg .mpg .ts .m2ts .ogv .3gp .mp3 .ogg .opus .flac .m4a .wav .aac .aiff .alac .wma .m3u .m3u8 .pls'.split())
 HOME=Path.home()
 DATA=Path(GLib.get_user_data_dir())/'uide'
 DATA.mkdir(parents=True,exist_ok=True)
@@ -329,8 +332,10 @@ def action(k,v):
         mime=mimetypes.guess_type(p.name)[0]
         if mime not in ('image/png','image/jpeg','image/webp','image/gif','image/bmp') or not p.is_file() or p.stat().st_size>25*1024*1024: raise ValueError('Unsupported image or image exceeds 25 MB')
         emit('photo',dict(name=p.name,url='data:'+mime+';base64,'+base64.b64encode(p.read_bytes()).decode('ascii')))
-    elif k=='open': launch('xdg-open',str(local(v)))
-    elif k=='web': launch('xdg-open','https://duckduckgo.com/?q='+urllib.parse.quote(v))
+    elif k=='open':
+        item=local(v)
+        launch(PULSE if item.is_file() and item.suffix.lower() in MEDIA else 'xdg-open',str(item))
+    elif k=='web': launch(sys.executable,ORBIT,'https://duckduckgo.com/?q='+urllib.parse.quote(v))
     elif k=='scene' and v in scenes and not windowed:
         p=WEB/scenes[v]
         (DATA/'wall').write_text('@'+v)
@@ -359,7 +364,7 @@ def action(k,v):
     elif k=='performance': launch('powerprofilesctl','set','performance' if v else 'balanced')
     elif k=='media' and v in ['previous','play-pause','next']: launch('playerctl',v)
     elif k=='system':
-        commands={'Terminal':['foot'],'Browser':['xdg-open','https://duckduckgo.com'],'Network':['nm-connection-editor'],'Lock':[str(ROOT/'session/lock')],'Sleep':[str(ROOT/'session/lock'),'--sleep'],'Restart':['systemctl','reboot'],'Shut down':['systemctl','poweroff'],'Log out':['swaymsg','exit'],'Bluetooth':['blueman-manager'],'Audio':['pavucontrol'],'File manager':['thunar']}
+        commands={'Terminal':['foot'],'Browser':[sys.executable,ORBIT],'Media Player':[PULSE],'Network':['nm-connection-editor'],'Lock':[str(ROOT/'session/lock')],'Sleep':[str(ROOT/'session/lock'),'--sleep'],'Restart':['systemctl','reboot'],'Shut down':['systemctl','poweroff'],'Log out':['swaymsg','exit'],'Bluetooth':['blueman-manager'],'Audio':['pavucontrol'],'File manager':['thunar']}
         if v in commands: launch(*commands[v])
 def accent(p):
     from PIL import Image
@@ -451,6 +456,10 @@ def incoming(*args):
 def activate(app):
     global win,view,opened,spacer,bg
     opened=False
+    if not windowed:
+        settings=Gtk.Settings.get_default()
+        settings.set_property('gtk-cursor-theme-name','UIDE-Prism')
+        settings.set_property('gtk-cursor-theme-size',32)
     load_catalog()
     if not windowed and not lab:
         try:screens.restore()

@@ -38,3 +38,15 @@ with sync_playwright() as pw:
  click('close')
  assert not errors,errors
  print('Bridge PASS')
+ p.evaluate("openApp('Browser')")
+ assert last('system')==['system','Browser']
+ p.evaluate("openApp('Media Player')")
+ assert last('system')==['system','Media Player']
+ emit('windows',[dict(id=10,desktop='org.uios.Orbit.desktop',app='org.uios.Orbit',focus=True,title='Orbit',ws='labwc')])
+ assert p.locator('[data-a="focus:10"]').count()==1
+ assert not p.locator('[data-a="dock:Browser"]').count()
+ p.locator('[data-a="focus:10"]').click(button='right')
+ click('app:Browser')
+ assert last('system')==['system','Browser']
+ assert not errors,errors
+ print('Orbit and Pulse shell dispatch PASS')

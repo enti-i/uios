@@ -13,6 +13,12 @@
     <keybind key="W-Space"><action name="Execute" command="/usr/local/lib/uide/session/send start"/></keybind>
     <keybind key="W-a"><action name="Execute" command="/usr/local/lib/uide/session/send quick"/></keybind>
     <keybind key="W-e"><action name="Execute" command="/usr/local/lib/uide/session/send Files"/></keybind>
+    <keybind key="W-b"><action name="Execute" command="/usr/local/bin/uide-browser"/></keybind>
+    <keybind key="W-p"><action name="Execute" command="/usr/local/bin/uide-player"/></keybind>
+    <keybind key="W-n"><action name="Execute" command="/usr/local/lib/uide/session/send alerts"/></keybind>
+    <keybind key="W-d"><action name="Execute" command="/usr/local/lib/uide/session/send desktopToggle"/></keybind>
+    <keybind key="W-g"><action name="Execute" command="/usr/local/lib/uide/session/send grid"/></keybind>
+    <keybind key="Print"><action name="Execute" command="/usr/local/lib/uide/session/send Capture"/></keybind>
     <keybind key="W-k"><action name="Execute" command="/usr/local/lib/uide/session/send palette"/></keybind>
     <keybind key="W-Return"><action name="Execute" command="/usr/local/lib/uide/session/send Terminal"/></keybind>
     <keybind key="W-S-Return"><action name="Execute" command="foot"/></keybind>

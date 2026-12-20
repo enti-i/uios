@@ -1,4 +1,5 @@
 #!/bin/sh
 ulimit -c 0
+export XCURSOR_THEME=UIDE-Prism XCURSOR_SIZE=32
 /usr/bin/python3 -I /usr/local/lib/uide/login/greeter.py
 exec swaymsg exit

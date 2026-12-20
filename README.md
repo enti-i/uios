@@ -2,13 +2,22 @@
   <img src="web/icons/Start.svg" width="72" alt="UIOS">
   <h1>UIOS · UIDE 4</h1>
   <p>Ein Linux-Desktop mit Web-Oberfläche für Arch Linux</p>
-  <p><strong>Release Candidate 5</strong> · Wayland · WebKitGTK · Sway · Labwc</p>
-  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-UIDE4-RC5-3D.tar.gz">RC5 mit 3D-Wallpapern herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
+  <p><strong>Release Candidate 5</strong> · Wayland · WebKitGTK · Labwc · Sway</p>
+  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-UIDE4-RC5-Orbit.tar.gz">RC5 Orbit herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
 </div>
 
 ![UIDE 4 mit geöffnetem Startmenü und zentrierter Taskleiste](docs/screenshots/start.jpg)
 
 **UIDE** steht für *Unified Interface Desktop Environment*. Die Desktop-Sitzung für UIOS verbindet eine Web-Oberfläche mit nativen Linux-Programmen. Du kannst UIDE auf einem bestehenden System installieren oder die Oberfläche im Browser ausprobieren. RC5 ist experimentell. Eine bootfähige ISO gehört nicht zu diesem Release.
+
+## RC5 Orbit
+
+Die Sitzung **UIOS · UIDE 4** startet jetzt mit Labwc. **UIOS · UIDE 4 (Sway)** bleibt im Anmeldebildschirm verfügbar. Der aktualisierte [Installer](INSTALL.de.md) bringt den Xcursor-Satz **Prism** mit 14 Formen in fünf Größen mit. Die neuen Programme laufen als eigenständige Linux-Fenster. Die portable HTML-Vorschau enthält nur den einfachen Web-Player.
+
+| Programm | Öffnen | Funktionen |
+| --- | --- | --- |
+| [Orbit Browser](browser/) | Super+B oder `uide-browser` | Tabs, Lesezeichen, Verlauf, Downloads, Seitensuche und private Fenster auf WebKitGTK |
+| [Pulse Media Player](player/) | Super+P oder `uide-player` | Eigene Oberfläche auf mpv, lokale Medien, Streams, Warteschlange, Kapitel, Tonspuren und Untertitel |
 
 ## Drei gerenderte 4K-Hintergründe
 
@@ -18,7 +27,7 @@
 
 Alle drei Motive entstehen aus berechneten 3D-Flächen mit einem eigenen [C++-Renderer](tools/wallpapers.cpp). Die Szenen werden mit 7680 × 4320 Pixeln gerendert und auf 3840 × 2160 Pixel verkleinert. Aurora kombiniert ein Dreiecksnetz mit prozeduralen Lichtern und einer Spiegelung im Wasser.
 
-**Settings → Personalization** wechselt den Hintergrund. Gespeicherte Motivnamen bleiben gültig. Für Updates aus dem bisherigen RC5 das neue Archiv oben herunterladen, entpacken und im Ordner `UIDE4-RC5-3D` den Befehl `bash update-desktop.sh` ausführen. Anschließend abmelden und erneut anmelden. Die ursprüngliche GitHub-Vorabversion bleibt archiviert.
+**Settings → Personalization** wechselt den Hintergrund. Gespeicherte Motivnamen bleiben gültig. Für Updates aus dem bisherigen RC5 das neue Archiv oben herunterladen, entpacken und im Ordner `UIDE4-RC5-Orbit` den Befehl `bash update-desktop.sh` ausführen. Anschließend abmelden und erneut anmelden. Die ursprüngliche GitHub-Vorabversion bleibt archiviert.
 
 Wer die Grafiken selbst erzeugen möchte, führt `bash tools/render-wallpapers.sh` mit einem C++17-Compiler, ImageMagick und Python 3 aus. Das Skript ersetzt die drei mitgelieferten Bilder, die Kopie für die Anmeldung und die eingebetteten Bilder in der HTML-Vorschau.
 
@@ -68,9 +77,9 @@ Der erste Test prüft die Projektdateien. Der Fenstermodus benötigt GTK4, WebKi
 | Erste Installation ohne Wechsel der Startanimation | `bash install-uide.sh --no-boot` |
 | Erste Installation mit Prüfung und möglicher Aktivierung des Plymouth-Themes | `bash install-uide.sh` |
 | Bestehende UIDE-4-Installation aktualisieren | `bash update-desktop.sh` |
-| Zusätzlich die experimentelle Labwc-Sitzung installieren | `bash install-labwc.sh` |
+| Sway aus einer freien TTY starten | `uide-session --sway` |
 
-**Vor der Installation** die [Anleitung](INSTALL.de.md) lesen. Der Hauptinstaller führt ein vollständiges Systemupdate mit pacman aus. Bei Paketkonflikten abbrechen und keine Dateien zwangsweise überschreiben. Nach dem Update vollständig abmelden und am Login die gewünschte Sitzung wählen. Die [SHA-256-Prüfsumme](downloads/SHA256SUMS) gehört zum aktuellen RC5-3D-Archiv.
+**Vor der Installation** die [Anleitung](INSTALL.de.md) lesen. Der Hauptinstaller führt ein vollständiges Systemupdate mit pacman aus. Bei Paketkonflikten abbrechen und keine Dateien zwangsweise überschreiben. Nach dem Update vollständig abmelden und am Login die gewünschte Sitzung wählen. Die [SHA-256-Prüfsumme](downloads/SHA256SUMS) gehört zum aktuellen RC5-Orbit-Archiv.
 
 ### Fenstersteuerung
 
@@ -82,6 +91,7 @@ Der erste Test prüft die Projektdateien. Der Fenstermodus benötigt GTK4, WebKi
 
 | Pfad | Inhalt |
 | --- | --- |
+| [tools/prism.py](tools/prism.py) | Erzeugt den Cursor für Labwc und Sway |
 | [web/](web/) | Desktop, Fenstersteuerung und 31 Einträge im App-Katalog |
 | [session/](session/) | GTK-Host, Linux-Dienste, Sway-Konfiguration und Labwc-Anbindung |
 | [login/](login/) | Optionaler greetd-Anmeldebildschirm |
