@@ -1,0 +1,4 @@
+output * bg #152443 solid_color
+default_border none
+focus_follows_mouse no
+exec /usr/local/lib/uide/login/launch

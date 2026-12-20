@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+unset SWAYSOCK
+export UIDE_LAB=1 XDG_CURRENT_DESKTOP=labwc XDG_SESSION_DESKTOP=uide-labwc XDG_SESSION_TYPE=wayland
+export XCURSOR_THEME=UIDE-Cursor XCURSOR_SIZE=32 GDK_BACKEND=wayland
+layout="${XDG_DATA_HOME:-$HOME/.local/share}/uide/keyboard"
+if [ -f "$layout" ]; then
+ case "$(cat "$layout")" in at|de|gb|us|tr) export XKB_DEFAULT_LAYOUT="$(cat "$layout")";; esac
+fi
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+ exec dbus-run-session -- labwc -C /usr/local/lib/uide/session/lab
+fi
+exec labwc -C /usr/local/lib/uide/session/lab

@@ -1,0 +1,11 @@
+[Icon Theme]
+Name=UIDE
+Comment=UIDE color apps and Lucide system icons
+Inherits=Papirus,Adwaita,hicolor
+Directories=scalable
+
+[scalable]
+Size=48
+MinSize=8
+MaxSize=512
+Type=Scalable

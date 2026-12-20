@@ -1,0 +1,4 @@
+#!/usr/bin/python3
+import os, socket, sys
+with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as s:
+    s.sendto(sys.argv[1].encode(),((os.environ['XDG_RUNTIME_DIR']+'/'+os.environ['WAYLAND_DISPLAY']) if os.environ.get('UIDE_LAB')=='1' else os.environ['SWAYSOCK'])+'.uide')

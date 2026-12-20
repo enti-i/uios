@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=UIOS · UIDE 4 (Labwc)
+Comment=UIDE with native Wayland maximization
+Exec=/usr/local/lib/uide/session/lab/start
+Type=Application
+DesktopNames=labwc;

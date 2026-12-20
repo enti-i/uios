@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=UIOS · UIDE 4
+Comment=Web desktop on Sway
+Exec=/usr/local/bin/uide-session
+Type=Application
+DesktopNames=sway;

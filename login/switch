@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Run only from the installed, root-owned copy.
+set -euo pipefail
+state=/var/lib/uide-login
+drop=/etc/systemd/system/greetd.service.d/90-uide.conf
+link=/etc/systemd/system/display-manager.service
+base=/usr/local/lib/uide
+[[ $EUID == 0 ]] || { echo 'Run with sudo.';exit 1; }
+restore(){
+ [[ -s $state/previous ]] || { echo 'No saved display manager.';return 1; }
+ local old
+ old=$(cat "$state/previous")
+ [[ $old == /*.service && -f $old ]] || return 1
+ rm -f -- "$drop"
+ ln -sfn -- "$old" "$link"
+ systemctl daemon-reload
+ rm -f "$state/previous"
+ echo 'Previous login manager restored for next boot.'
+}
+case "${1:-}" in
+ --restore) restore;exit 0 ;;
+ --replace) ;;
+ *) echo 'Use --replace or --restore';exit 2 ;;
+esac
+test -x /usr/bin/greetd
+test -x "$base/login/launch"
+test -f /etc/pam.d/greetd
+test -f "$base/.uide-installed"
+id greeter >/dev/null
+[[ -L $link && -f $link ]] || { echo 'No active display-manager symlink to back up.'; exit 1; }
+[[ ! -e $drop && ! -e $state/previous ]] || { echo 'UIDE login already configured or restore pending.';exit 1; }
+[[ $(systemctl get-default) == graphical.target ]] || { echo 'Expected graphical.target.';exit 1; }
+unit=$(systemctl show greetd.service -p FragmentPath --value)
+[[ $unit == /*.service && -f $unit ]] || exit 1
+install -d -m700 "$state"
+install -d -m755 "$(dirname "$drop")"
+readlink -f "$link" > "$state/previous"
+trap 'restore' ERR
+printf '[Service]\nExecStart=\nExecStart=/usr/bin/greetd -c %s/login/greetd.toml\n' "$base" >"$drop"
+ln -sfn "$unit" "$link"
+systemctl daemon-reload
+systemctl show greetd.service -p ExecStart --value | grep -q 'uide/login/greetd.toml'
+trap - ERR
+echo 'UIDE replaces the display manager on the next boot. Recovery from Ctrl+Alt+F3: sudo /usr/local/bin/uide-login --restore'

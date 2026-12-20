@@ -1,0 +1,6 @@
+#!/bin/sh
+cd /usr/local/lib/uide || exit 1
+while swaymsg -t get_version >/dev/null 2>&1; do
+ /usr/bin/python3 session/host.py
+ sleep 3
+done

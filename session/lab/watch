@@ -1,0 +1,6 @@
+#!/bin/sh
+cd /usr/local/lib/uide || exit 1
+while test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"; do
+ /usr/bin/python3 session/host.py
+ sleep 3
+done

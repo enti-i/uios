@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+swaylock -f -i /usr/local/lib/uide/web/Flow.png --scaling fill --font Inter --indicator-radius 72 --inside-color 16294fdb --ring-color 86dbff --key-hl-color 0088ff --text-color ffffff --indicator-caps-lock
+case "${1:-}" in
+ --sleep) systemctl suspend ;;
+ --switch) loginctl activate "$2" ;;
+esac

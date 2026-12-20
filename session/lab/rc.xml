@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core><decoration>client</decoration><gap>0</gap></core>
+  <keyboard>
+    <default />
+    <keybind key="W-Up"><action name="ToggleMaximize"/></keybind>
+    <keybind key="A-F10"><action name="ToggleMaximize"/></keybind>
+    <keybind key="W-Down"><action name="UnMaximize"/></keybind>
+    <keybind key="W-m"><action name="Iconify"/></keybind>
+    <keybind key="W-f"><action name="ToggleFullscreen"/></keybind>
+    <keybind key="W-Left"><action name="SnapToEdge" direction="left"/></keybind>
+    <keybind key="W-Right"><action name="SnapToEdge" direction="right"/></keybind>
+    <keybind key="W-Space"><action name="Execute" command="/usr/local/lib/uide/session/send start"/></keybind>
+    <keybind key="W-a"><action name="Execute" command="/usr/local/lib/uide/session/send quick"/></keybind>
+    <keybind key="W-e"><action name="Execute" command="/usr/local/lib/uide/session/send Files"/></keybind>
+    <keybind key="W-k"><action name="Execute" command="/usr/local/lib/uide/session/send palette"/></keybind>
+    <keybind key="W-Return"><action name="Execute" command="/usr/local/lib/uide/session/send Terminal"/></keybind>
+    <keybind key="W-S-Return"><action name="Execute" command="foot"/></keybind>
+    <keybind key="W-l"><action name="Execute" command="/usr/local/lib/uide/session/lock"/></keybind>
+    <keybind key="W-S-e"><action name="Exit"/></keybind>
+  </keyboard>
+  <mouse><default /></mouse>
+</labwc_config>

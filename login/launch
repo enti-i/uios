@@ -1,0 +1,4 @@
+#!/bin/sh
+ulimit -c 0
+/usr/bin/python3 -I /usr/local/lib/uide/login/greeter.py
+exec swaymsg exit
