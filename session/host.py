@@ -2,7 +2,7 @@
 import os, json, socket, subprocess as sp, threading, time, pwd, shutil, urllib.parse, re
 from pathlib import Path
 from ctypes import CDLL
-import sys, base64
+import sys, base64, math
 windowed='--window' in sys.argv
 lab=not windowed and os.environ.get('UIDE_LAB')=='1' and not os.getenv('SWAYSOCK')
 helper=None
@@ -383,7 +383,7 @@ def region(opened):
     surface=win.get_surface()
     if not surface:return
     h=surface.get_height()
-    bar=round(48*zoom)
+    bar=math.ceil(48*zoom)
     modal=opened and hitboxes is None
     area=cairo.Region(cairo.RectangleInt(0,0 if modal else max(0,h-bar),surface.get_width(),h if modal else bar))
     if opened and hitboxes:
@@ -403,10 +403,15 @@ def shell_zoom(value):
     zoom=value
     view.set_zoom_level(zoom)
     if not windowed:
-        h=round(48*zoom)
+        h=math.ceil(48*zoom)
         screens.panel_height=h
-        spacer.set_default_size(1,h)
-        Layer.set_exclusive_zone(spacer,h)
+        if lab and os.getenv('UIDE_LAB_DIR'):
+            from lab.layout import layout
+            layout(Path(os.environ['UIDE_LAB_DIR'])/'rc.xml',zoom,screens.panel_output)
+            launch('labwc','--reconfigure')
+        else:
+            spacer.set_default_size(1,h)
+            Layer.set_exclusive_zone(spacer,h)
         scroll.set_margin_bottom(h)
         region(opened)
 
@@ -436,9 +441,7 @@ def message(manager,val):
         region(opened)
     elif k=='ready':
         deskitems=None
-        if zoomfile.is_file():
-            try:shell_zoom(json.loads(zoomfile.read_text()))
-            except (OSError,ValueError):pass
+        view.set_zoom_level(zoom)
         notes=DATA/'notes.txt'
         emit('places',[p.name for p in HOME.iterdir() if p.name in ['Desktop','Documents','Downloads','Pictures','Music','Videos'] and p.is_dir()])
         emit('init',dict(windowed=windowed,scene=next((k for k,n in scenes.items() if WEB/n==bg),'Custom'),lab=lab,zoom=zoom,keyboard=(DATA/'keyboard').read_text() if (DATA/'keyboard').exists() else '',user=pwd.getpwuid(os.getuid()).pw_name,apps=catalog,notes=notes.read_text() if notes.exists() else '',accent=accent(bg) if bg!=WEB/'Flow.jpg' else ''))
@@ -496,7 +499,7 @@ def activate(app):
             for edge in [Layer.Edge.LEFT,Layer.Edge.RIGHT,Layer.Edge.BOTTOM]: Layer.set_anchor(w,edge,True)
         spacer.set_default_size(1,48)
         Layer.set_exclusive_zone(spacer,48)
-        spacer.present()
+        if not (lab and os.getenv('UIDE_LAB_DIR')):spacer.present()
         Layer.set_anchor(win,Layer.Edge.TOP,True)
         Layer.set_exclusive_zone(win,-1)
     view=WebKit.WebView()
@@ -518,6 +521,8 @@ def activate(app):
     win.present()
     win.get_surface().connect('layout',lambda *args: region(opened))
     region(False)
+    try:shell_zoom(json.loads(zoomfile.read_text()) if zoomfile.is_file() else 1)
+    except (OSError,ValueError) as exc:print(exc,flush=True)
     view.load_uri(URL)
     if not windowed:
         GLib.io_add_watch(sock.fileno(),GLib.IO_IN,incoming)

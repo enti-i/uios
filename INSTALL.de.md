@@ -14,7 +14,7 @@ Im entpackten Ordner als normaler Benutzer ausführen
 
     bash update-desktop.sh
 
-Das Skript fordert über pacman bei Bedarf labwc, libxfce4windowing, gtk3, wdisplays und mpv an. Wenn pacman einen Dateikonflikt meldet, abbrechen und die Meldung prüfen. Nach dem Paketcheck sichert der Installer die betroffenen Programmdateien unter dem ausgegebenen Pfad in /var/backups-uide-XXXXXXXX. Bei einem Fehler beim Kopieren versucht er die alten Dateien wiederherzustellen. Die Paketinstallation bleibt bestehen. GRUB, Plymouth, die Auswahl des Login-Managers und Nutzerdaten werden durch diesen Update-Befehl nicht geändert.
+Das Skript fordert über pacman bei Bedarf labwc, libxfce4windowing, gtk3, wdisplays, wlr-randr und mpv an. Wenn pacman einen Dateikonflikt meldet, abbrechen und die Meldung prüfen. Nach dem Paketcheck sichert der Installer die betroffenen Programmdateien unter dem ausgegebenen Pfad in /var/backups-uide-XXXXXXXX. Bei einem Fehler beim Kopieren versucht er die alten Dateien wiederherzustellen. Die Paketinstallation bleibt bestehen. GRUB, Plymouth, die Auswahl des Login-Managers und Nutzerdaten werden durch diesen Update-Befehl nicht geändert.
 
 Alle Dokumente speichern, vollständig abmelden und am Login **UIOS · UIDE 4** auswählen. Der Eintrag sowie `uide-session` starten Labwc. Als Alternative steht **UIOS · UIDE 4 (Sway)** bereit. In einer freien TTY nach dem Abmelden ist auch `uide-session --sway` möglich. Die neue Sitzungskonfiguration gilt nur für UIDE. Andere Desktops behalten ihre bisherige Auswahl.
 

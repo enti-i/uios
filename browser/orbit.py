@@ -17,7 +17,10 @@ def box(vertical=False,space=6):
     return Gtk.Box(orientation=Gtk.Orientation.VERTICAL if vertical else Gtk.Orientation.HORIZONTAL,spacing=space)
 
 def button(label,tip,fn):
-    w=Gtk.Button(label=label,tooltip_text=tip)
+    icons={'←':'go-previous','→':'go-next','↻':'view-refresh','⌂':'go-home','☆':'non-starred','+':'list-add','×':'window-close','↑':'go-up','↓':'go-down'}
+    w=Gtk.Button(tooltip_text=tip)
+    if label in icons and not tip.startswith(('http','https')):w.set_icon_name(icons[label]+'-symbolic')
+    else:w.set_label(label)
     w.connect('clicked',lambda *_:fn())
     w.add_css_class('flat')
     return w
@@ -27,6 +30,7 @@ class Window(Gtk.ApplicationWindow):
         super().__init__(application=app,title='UIOS Orbit',default_width=1160,default_height=765)
         self.private=private
         self.db=Library(':memory:' if private else PROFILE/'pages.sqlite')
+        if not private:(PROFILE/'sites').mkdir(parents=True,exist_ok=True)
         self.net=WebKit.NetworkSession.new_ephemeral() if private else WebKit.NetworkSession.new(str(PROFILE/'sites'),str(CACHE))
         self.net.connect('download-started',self.download)
         self.pages={}
@@ -41,11 +45,13 @@ class Window(Gtk.ApplicationWindow):
         scroll.set_child(self.tabs)
         self.tabscroll=scroll
         scroll.set_min_content_width(150)
-        top.set_title_widget(scroll)
-        top.pack_end(button('+','New tab · Ctrl+T',self.tab))
-        if private:top.pack_start(Gtk.Label(label='Private'))
         root=box(True,0)
         self.set_child(root)
+        root.append(scroll)
+        scroll.set_min_content_height(44)
+        top.set_title_widget(Gtk.Label(label='UIOS Orbit'))
+        top.pack_end(button('+','New tab · Ctrl+T',self.tab))
+        if private:top.pack_start(Gtk.Label(label='Private'))
         nav=box()
         nav.add_css_class('nav')
         root.append(nav)
@@ -53,10 +59,11 @@ class Window(Gtk.ApplicationWindow):
         self.forward=button('→','Forward · Alt+Right',lambda:self.current.go_forward())
         self.reload=button('↻','Reload or stop',self.refresh)
         self.entry=Gtk.Entry(placeholder_text='Search or enter an address',hexpand=True)
+        self.entry.set_icon_from_icon_name(Gtk.EntryIconPosition.PRIMARY,'edit-find-symbolic')
         self.entry.connect('activate',lambda w:self.go(w.get_text()))
         self.star=button('☆','Bookmark · Ctrl+D',self.bookmark)
         for w in [self.back,self.forward,self.reload,button('⌂','New start page',self.tab),self.entry,self.star]:nav.append(w)
-        menu=Gtk.MenuButton(label='•••',tooltip_text='Orbit menu')
+        menu=Gtk.MenuButton(icon_name='open-menu-symbolic',tooltip_text='Orbit menu')
         nav.append(menu)
         pop=Gtk.Popover()
         menu.set_popover(pop)
@@ -109,7 +116,7 @@ class Window(Gtk.ApplicationWindow):
         row=box(False,0)
         title=button('New tab','New tab',lambda:self.select(view))
         title.get_child().set_ellipsize(Pango.EllipsizeMode.END)
-        title.get_child().set_width_chars(13)
+        title.set_size_request(116,-1)
         title.get_child().set_max_width_chars(16)
         row.append(title)
         row.append(button('×','Close tab · Ctrl+W',lambda:self.close_tab(view)))
@@ -229,17 +236,18 @@ class Window(Gtk.ApplicationWindow):
             title.set_label(name[:120])
             title.set_tooltip_text(name[:200])
         if v!=self.current:return
+        self.entry.set_icon_from_icon_name(Gtk.EntryIconPosition.PRIMARY,'web-browser-symbolic' if uri else 'edit-find-symbolic')
         self.set_title(title.get_label()+' — UIOS Orbit')
         self.back.set_sensitive(v.can_go_back())
         self.forward.set_sensitive(v.can_go_forward())
-        self.reload.set_label('×' if v.is_loading() else '↻')
+        self.reload.set_icon_name('process-stop-symbolic' if v.is_loading() else 'view-refresh-symbolic')
         self.progress.set_visible(v.is_loading())
         self.progress.set_fraction(v.get_estimated_load_progress())
         focus=self.get_focus()
-        if force or not focus or (focus!=self.entry and not focus.is_ancestor(self.entry)):
+        if force or focus is None or (focus!=self.entry and not focus.is_ancestor(self.entry)):
             self.entry.set_text(uri)
         self.star.set_sensitive(web_url(uri))
-        self.star.set_label('★' if self.db.starred(uri) else '☆')
+        self.star.set_icon_name('starred-symbolic' if self.db.starred(uri) else 'non-starred-symbolic')
 
     def loaded(self,v,event):
         if v not in self.pages:return

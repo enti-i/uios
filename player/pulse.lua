@@ -49,7 +49,29 @@ local function hit(x,y,a,b,fn)
 end
 local function button(x,y,a,s,fn,on)
     rounded(x,y,a,34,7,on and blue or inside(x,y,a,34) and '896444' or '493527')
-    label(x+a/2,y+17,s,16,on and ink or white,math.max(1,a/9),5)
+    local cx,cy,c=x+a/2,y+17,on and ink or white
+    local function triangle(dx,dir)
+        local ax=cx+dx-5*dir
+        path(string.format('m %.1f %.1f l %.1f %.1f %.1f %.1f',ax,cy-8,ax+12*dir,cy,ax,cy+8),c)
+    end
+    if s=='Play' then triangle(0,1)
+    elseif s=='Pause' then rect(cx-6,cy-8,4,16,c);rect(cx+2,cy-8,4,16,c)
+    elseif s=='Stop' then rounded(cx-7,cy-7,14,14,2,c)
+    elseif s=='Prev' or s=='Next' then
+        local sign=s=='Prev' and -1 or 1
+        triangle(-2*sign,sign);rect(cx+8*sign-1,cy-8,2,16,c)
+    elseif s=='Full' or s=='Exit' then
+        for _,ix in ipairs({-1,1}) do for _,jy in ipairs({-1,1}) do
+            local i,j=ix,jy
+            local dx,dy=cx+i*10,cy+j*7
+            if s=='Exit' then dx,dy=cx+i*4,cy+j*2;i=-i;j=-j end
+            rect(dx-(i==1 and 6 or 0),dy-1,7,2,c);rect(dx-1,dy-(j==1 and 5 or 0),2,6,c)
+        end end
+    else
+        local icons={Open='▰',Queue='☰',Tracks='♫',Adjust='☷',Stream='◎',Repeat='↻'}
+        if icons[s] then label(x+15,cy,icons[s],17,c,3,5) end
+        label(cx+(icons[s] and 9 or 0),cy,s,16,c,math.max(1,a/9),5)
+    end
     hit(x,y,a,34,fn)
 end
 local function toggle(name)

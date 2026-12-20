@@ -19,10 +19,10 @@ names = {
  'nwse-resize':'size_fdiag top_left_corner bottom_right_corner nw-resize se-resize',
  'nesw-resize':'size_bdiag top_right_corner bottom_left_corner ne-resize sw-resize',
 }
-ink='#0b2249'
-ice='#f3fdff'
-aqua='#21d8ff'
-blue='#1264e9'
+ink='#f8fbff'
+ice='#16171d'
+aqua='#272a32'
+blue='#343943'
 def draw(name,size,frame):
     k=6
     scale=size*k/32
@@ -34,15 +34,16 @@ def draw(name,size,frame):
         pen.line(points(p),fill=c,width=max(1,round(w*scale)),joint='curve')
     def shape(p,c=ice):
         pen.polygon(points(p),fill=c)
-        line(p+[p[0],p[1]],1.65,ink)
+        line(p+[p[0],p[1]],1.55,ink)
+        for x,y in p:oval(x,y,.76,ink)
     def oval(x,y,r,c):
         pen.ellipse(points([(x-r,y-r),(x+r,y+r)]),fill=c)
     hot=(16,16)
     if name in ('arrow','progress'):
         hot=(4,3)
-        shape([(4,3),(24,17),(15,18),(20,27),(15.5,29),(11,19.5),(4,26)])
-        pen.polygon(points([(6,7),(19,16),(12,16.5),(6,22)]),fill=blue)
-        pen.polygon(points([(6,7),(12,16.5),(6,22)]),fill=aqua)
+        shape([(4,4),(5,3),(6,3),(25,18),(25,20),(16,21),(11,28),(9,28),(8,27),(4,6)])
+        pen.polygon(points([(7,6),(22,18),(15,19),(10,25)]),fill=blue)
+        pen.polygon(points([(7,6),(15,19),(10,25)]),fill=aqua)
     if name in ('pointer','grab','grabbing'):
         high=4 if name=='pointer' else 11 if name=='grab' else 15
         hot=(12,high) if name=='pointer' else (16,16)
@@ -56,9 +57,9 @@ def draw(name,size,frame):
         line([(13,26),(23,26)],2.5,blue)
     if name in ('wait','progress'):
         x,y,r=(23,21,6.7) if name=='progress' else (16,16,11.5)
-        oval(x,y,r+1,ink)
+        oval(x,y,r+1,blue)
         oval(x,y,r,ice)
-        oval(x,y,r-1,ink)
+        oval(x,y,r-1,ice)
         for t in range(24):
             a=math.pi*(frame/6-t/16)
             oval(x+math.cos(a)*(r-2.1),y+math.sin(a)*(r-2.1),1.6,(26,231-t*7,255))
@@ -82,7 +83,7 @@ def draw(name,size,frame):
                         paths.append([(16+side*(x*math.cos(a)-y*math.sin(a)),16+side*(x*math.sin(a)+y*math.cos(a))) for x,y in path])
         for w,c in [(4.5,ink),(2,ice)]:
             for path in paths:line(path,w,c)
-        if name!='text':oval(16,16,2.1,blue)
+        if name!='text':oval(16,16,1.5,ice)
     shadow=Image.new('RGBA',im.size,(0,18,60))
     shadow.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(1.05*scale)).point(lambda a:a*.45))
     shadow.alpha_composite(im)

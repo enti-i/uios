@@ -3,12 +3,16 @@
   <h1>UIOS · UIDE 4</h1>
   <p>Ein Linux-Desktop mit Web-Oberfläche für Arch Linux</p>
   <p><strong>Release Candidate 5</strong> · Wayland · WebKitGTK · Labwc · Sway</p>
-  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-UIDE4-RC5-Orbit.tar.gz">RC5 Orbit herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
+  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-UIDE4-RC5-Orbit-Fix.tar.gz">RC5 Orbit herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
 </div>
 
 ![UIDE 4 mit geöffnetem Startmenü und zentrierter Taskleiste](docs/screenshots/start.jpg)
 
 **UIDE** steht für *Unified Interface Desktop Environment*. Die Desktop-Sitzung für UIOS verbindet eine Web-Oberfläche mit nativen Linux-Programmen. Du kannst UIDE auf einem bestehenden System installieren oder die Oberfläche im Browser ausprobieren. RC5 ist experimentell. Eine bootfähige ISO gehört nicht zu diesem Release.
+
+## Orbit Update
+
+Labwc reserviert die Höhe der Taskleiste auf ihrem Bildschirm. Die gespeicherte UIDE-Skalierung wird beim Start geladen. Über wdisplays gewählte Monitorfaktoren werden im Abstand von zwei Sekunden mit wlr-randr erfasst und bei erneuter Anmeldung wieder angewendet. Orbit und Pulse haben neue Bedienelemente. Prism verwendet dunkle, abgerundete Formen mit heller Kontur.
 
 ## RC5 Orbit
 
