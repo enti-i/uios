@@ -119,3 +119,13 @@ python3 tests/studio5.py
 Mit der Umgebungsvariable `CHROMIUM` lässt sich ein eigener Browserpfad angeben. Die automatisierten Tests decken die Web-Oberfläche und simulierte Systemfunktionen ab. Native Fensterknöpfe, echte Monitore, Login und Boot müssen auf dem Zielgerät geprüft werden.
 
 Die mitgelieferten Lizenztexte liegen unter [web/vendor](web/vendor/) und [UIDE-Icons/LICENSE](UIDE-Icons/LICENSE).
+
+### Optionales Cursor-Design und Credits
+
+**Material Design Rounded Dark Cursors** · Arteffect10520 laut Archivname. Die eingebetteten Credits der Animationen Busy und Working nennen **Jepri Creations – rosea92**. Das Repository enthält den [Linux-Konverter](tools/material.py). Mit einem eigenen entpackten Exemplar und Python Pillow erzeugt dieser Befehl eine persönliche UIDE-Überlagerung im noch nicht vorhandenen Zielordner.
+
+```bash
+python3 tools/material.py /Pfad/zum/Dark "${XDG_DATA_HOME:-$HOME/.local/share}/icons/UIDE-Prism"
+```
+
+Danach vollständig abmelden und erneut anmelden. Die ursprünglichen CUR- und ANI-Dateien sind separat erhältlich.
