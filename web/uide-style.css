@@ -115,7 +115,7 @@ nav .chosen{box-shadow:inset 3px 0 var(--accent)}
 .switcher i{width:16px;height:16px;border-radius:50%;background:var(--fg);transition:transform .18s}
 .switcher.checked{background:var(--accent);box-shadow:none}
 .switcher.checked i{transform:translateX(21px);background:var(--bg)}
-.hero,.sky,.slide{position:relative;background:linear-gradient(100deg,#052e85bb,#174bea27),url(Flow.png) center 46%/cover;color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:24px;min-height:124px;gap:15px;flex:none}
+.hero,.sky,.slide{position:relative;background:linear-gradient(100deg,#052e85bb,#174bea27),var(--wall) center 46%/cover;color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:24px;min-height:124px;gap:15px;flex:none}
 .hero button{color:white;background:#051b51a6}
 .welcome{flex-direction:column;align-items:flex-start;justify-content:center;min-height:205px}
 .welcome img{width:57px;height:57px;background:#ffffffec;padding:7px;border-radius:14px}
@@ -230,3 +230,28 @@ nav input{width:100%;flex:none}nav button{flex:none}
 .board section:last-child{background:#17bd8714}
 .board .tool{padding:5px}
 @container(max-width:590px){.board{grid-template-columns:1fr}}
+.samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:none;padding:3px}
+button.sample{display:flex;flex-direction:column;overflow:hidden;padding:0 0 9px;gap:8px;min-width:0;border-radius:10px;border:1px solid var(--stroke);background:var(--tile)}
+.sample:hover{background:var(--hover)}
+.sample[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px;font-weight:600}
+.sample>img{width:100%;height:clamp(72px,12cqw,130px);object-fit:cover}
+.sample>div{display:flex;align-items:center;justify-content:center;gap:5%;width:100%;padding-top:12px}
+.sample>div img{width:24%;max-width:39px}
+.pane>.between,.pane>.samples{flex-shrink:0}
+#customTint{width:52px;height:31px;border:0;background:transparent;cursor:pointer}
+.hideSearch #bar .search,.hideTasks #dock [data-a="menu:tasks"],.hidePeek #tray .peek,.noMica .window:before{display:none}
+.tinyDock #dock img{width:20px;height:20px}
+.tinyDock #dock button:not(.search){width:34px;padding:3px}
+.flat{--shadow:none}
+.squareCorners .window{border-radius:0}
+.accentBorder .window{border-color:var(--accent)}
+.largeTargets header button{width:55px}
+.underlineLinks a{text-decoration:underline}
+.focusRing :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.largePointer button{cursor:crosshair}
+@container(max-width:600px){.samples{gap:6px}.sample>div img:last-child{display:none}.sample>div img{width:36%}.sample span{font-size:11px}}
+.setting>img[data-icon]{width:28px;height:28px}
+.setting select[data-position]{padding:7px;max-width:100%}
+#zoneCards time{font-variant-numeric:tabular-nums}
+#allUnits button{min-width:0;padding:12px}
+#allUnits{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}

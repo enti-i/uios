@@ -1,14 +1,24 @@
 <div align="center">
   <img src="web/icons/Start.svg" width="72" alt="UIOS">
   <h1>UIOS · UIDE 4</h1>
-  <p>Ein Linux-Desktop mit Web-Oberfläche für Arch Linux und pearOS</p>
-  <p><strong>Release Candidate 4</strong> · Wayland · WebKitGTK · Sway · Labwc</p>
-  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-UIDE4-RC4.tar.gz">RC4 herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
+  <p>Ein Linux-Desktop mit Web-Oberfläche für Arch Linux</p>
+  <p><strong>Release Candidate 5</strong> · Wayland · WebKitGTK · Sway · Labwc</p>
+  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-UIDE4-RC5.tar.gz">RC5 herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
 </div>
 
 ![UIDE 4 mit geöffnetem Startmenü und zentrierter Taskleiste](docs/screenshots/start.jpg)
 
-**UIDE** steht für *Unified Interface Desktop Environment*. Die Desktop-Sitzung für UIOS verbindet eine Web-Oberfläche mit nativen Linux-Programmen. Du kannst UIDE auf einem bestehenden System installieren oder die Oberfläche im Browser ausprobieren. RC4 ist experimentell. Eine bootfähige ISO gehört nicht zu diesem Release.
+**UIDE** steht für *Unified Interface Desktop Environment*. Die Desktop-Sitzung für UIOS verbindet eine Web-Oberfläche mit nativen Linux-Programmen. Du kannst UIDE auf einem bestehenden System installieren oder die Oberfläche im Browser ausprobieren. RC5 ist experimentell. Eine bootfähige ISO gehört nicht zu diesem Release.
+
+## Neu in RC5
+
+![Aurora mit dem Icon-Stil Prism](docs/screenshots/settings.jpg)
+
+- **Personalization** kombiniert Flow, Aurora und Ember frei mit den Icon-Stilen Flow, Prism und Ink. Die Stile gelten für UIDE-Apps und Start. Externe Programme behalten ihre eigenen Icons.
+- **Taskbar** steuert die Größe der Symbole, die sichtbaren Schaltflächen, Datum und Uhrformat. **Effects** bietet unter anderem größere Fensterknöpfe, Akzentrahmen und einen Modus ohne Hintergrundunschärfe im Fenster.
+- **Profiles** speichert drei lokale Konfigurationen für Arbeit, Lernen und Abend. Eigene Bilddateien bleiben außerhalb der Profile.
+- **Placement** merkt sich die Startposition pro Web-App. Die Befehlssuche bietet 420 Layoutbefehle aus 30 Apps und 14 Positionen. Mit **Ctrl + Shift + P** und `Notes right half` öffnest du Notizen rechts. Per Rechtsklick auf ein App-Symbol kannst du auch direkt die linke oder rechte Hälfte wählen.
+- **Convert** unterstützt 15 Kategorien mit 838 gerichteten Umrechnungen, Tausch der Einheiten und einer Vergleichsansicht. **World Clock** speichert ausgewählte Zeitzonen und rechnet einen lokalen Termin in die Uhrzeiten aller ausgewählten Orte um.
 
 ## In einer Minute ausprobieren
 
@@ -20,7 +30,7 @@ Die Vorschau enthält alle Grafiken, Skripte und Schrifteinstellungen in einer D
 
 ## Galerie
 
-Die Bilder stammen aus der RC4-Browservorschau. Das Aufgabenboard und der Kalender zeigen Beispieldaten.
+Die Bilder stammen aus der RC5-Browservorschau. Das Aufgabenboard und der Kalender zeigen Beispieldaten.
 
 | Einrichtung | Personalisierung |
 | --- | --- |
@@ -48,7 +58,7 @@ Der erste Test prüft die Projektdateien. Der Fenstermodus benötigt GTK4, WebKi
 | Bestehende UIDE-4-Installation aktualisieren | `bash update-desktop.sh` |
 | Zusätzlich die experimentelle Labwc-Sitzung installieren | `bash install-labwc.sh` |
 
-**Vor der Installation** die [Anleitung](INSTALL.de.md) lesen. Der Hauptinstaller führt ein vollständiges Systemupdate mit pacman aus. Auf pearOS bei Paketkonflikten abbrechen und keine Dateien zwangsweise überschreiben. Nach dem Update vollständig abmelden und am Login die gewünschte Sitzung wählen. Die [SHA-256-Prüfsumme](downloads/SHA256SUMS) gehört zum unveränderten RC4-Archiv.
+**Vor der Installation** die [Anleitung](INSTALL.de.md) lesen. Der Hauptinstaller führt ein vollständiges Systemupdate mit pacman aus. Bei Paketkonflikten abbrechen und keine Dateien zwangsweise überschreiben. Nach dem Update vollständig abmelden und am Login die gewünschte Sitzung wählen. Die [SHA-256-Prüfsumme](downloads/SHA256SUMS) gehört zum unveränderten RC5-Archiv.
 
 ### Fenstersteuerung
 
@@ -77,6 +87,7 @@ python3 tools/preview.py
 python3 tools/screenshots.py
 python3 tests/window4.py
 python3 tests/ui4.py
+python3 tests/studio5.py
 ```
 
 Mit der Umgebungsvariable `CHROMIUM` lässt sich ein eigener Browserpfad angeben. Die automatisierten Tests decken die Web-Oberfläche und simulierte Systemfunktionen ab. Native Fensterknöpfe, echte Monitore, Login und Boot müssen auf dem Zielgerät geprüft werden.

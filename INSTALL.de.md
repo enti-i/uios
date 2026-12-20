@@ -1,8 +1,14 @@
-# UIOS · UIDE 4.0 RC4
+# UIOS · UIDE 4.0 RC5
 
-UIDE 4 ist die Desktop-Sitzung für UIOS auf Arch Linux und pearOS. Das Paket basiert auf UIDE WebDE 0.3.3. Es enthält keine bootfähige Distribution. Sway verwaltet die nativen Fenster. WebKitGTK rendert die Oberfläche und die integrierten Apps. Die Oberfläche bleibt vorerst englisch.
+UIDE 4 ist die Desktop-Sitzung für UIOS auf Arch Linux. Das Paket basiert auf UIDE WebDE 0.3.3. Es enthält keine bootfähige Distribution. Sway verwaltet die nativen Fenster. WebKitGTK rendert die Oberfläche und die integrierten Apps. Die Oberfläche bleibt vorerst englisch.
 
-## Maximieren unter RC4
+## RC5 ausprobieren
+
+Das Release-Archiv enthält den Ordner `UIDE4-RC5`. Dort zuerst `bash install-uide.sh --check` ausführen. Die separate Datei `preview.html` läuft direkt im Browser. Einstellungen der Vorschau werden getrennt von der echten Sitzung gespeichert.
+
+Unter **Settings → Personalization** ein Bild und einen Icon-Stil wählen. **Profiles** speichert die Kombination. **Placement** gilt für neu geöffnete UIDE-Fenster. Bei einem zu schmalen Fenster die Position auf **Default** setzen und die App neu öffnen. Mit **Settings → Profiles → Restore** werden die Darstellung und Fensteroptionen zurückgesetzt. Gespeicherte Positionen lassen sich unter **Placement → Reset launch positions** löschen.
+
+## Maximieren unter RC5
 
 Für den Test der App-eigenen Titelleisten gibt es eine alternative, separat auswählbare Sitzung. Bei bereits installiertem UIDE 4 im entpackten Ordner ausführen
 
@@ -14,13 +20,13 @@ Unter Labwc sind Alt + F10 und Super + ↑ direkt an ToggleMaximize gebunden. Su
 
 Labwc ist ein experimenteller Zusatz. Monitore über Settings → Display → Open displays konfigurieren. Sway-Profile werden dort nicht geladen. Tastaturlayouts gelten ab der nächsten Anmeldung. Native Fenster mit Super + Links/Rechts anordnen. Für Screenshots Bereich oder Bildschirm wählen. Die Sway-Arbeitsplatzsteuerung und die Diagnose diagnose-windows.sh gelten nur für Sway. Keine Live-Tests unter Labwc oder Sway in der Build-Umgebung.
 
-## Nur Sway aktualisieren (RC1 bis RC3)
+## UIDE 4 aktualisieren (RC1 bis RC4)
 
     bash update-desktop.sh
 
-Dieses Update setzt eine verwaltete UIDE-4-Installation voraus und sichert das alte Programmverzeichnis. Es ändert nur die Desktop-Dateien unter /usr/local/lib/uide. Pakete, Plymouth, GRUB und der Login-Manager bleiben unangetastet. Alle Dokumente speichern, die Sitzung vollständig abmelden und neu anmelden. In Settings → About muss UIOS · UIDE 4 RC4 stehen. Das Fenster aus run-window.sh reicht zum Testen der Web-Apps. Die echte native Fensterverwaltung funktioniert nur in der angemeldeten Sitzung.
+Dieses Update setzt eine verwaltete UIDE-4-Installation voraus und sichert das alte Programmverzeichnis. Es ändert nur die Desktop-Dateien unter /usr/local/lib/uide. Pakete, Plymouth, GRUB und der Login-Manager bleiben unangetastet. Alle Dokumente speichern, die Sitzung vollständig abmelden und neu anmelden. In Settings → About muss UIOS · UIDE 4 RC5 stehen. Das Fenster aus run-window.sh reicht zum Testen der Web-Apps. Die echte native Fensterverwaltung funktioniert nur in der angemeldeten Sitzung.
 
-### Bedienung in RC4 unter Sway
+### Bedienung in RC5 unter Sway
 
 - Super + ↑ oder Alt + F10 maximiert und stellt wieder her. Super + ↓ löst eine Kachel oder minimiert. Super + Links/Rechts ordnet Fenster an. Super + F bleibt der separate Vollbildmodus.
 - UIDE-Fenster an den oberen Rand ziehen zum Maximieren, an die Ecken für Viertel oder zur Seite für Hälften. Ziehen am Titel eines maximierten Fensters löst es wieder. Rechtsklick auf den Titel für Zentrieren, andere Fenster minimieren oder im Vordergrund halten.
@@ -40,7 +46,7 @@ Der erste Befehl prüft die Paketdateien. Der zweite startet die echte Oberfläc
 
 ## Installation und Aktualisierung
 
-Arbeit speichern und bei einem Upgrade den Installer am besten aus einer anderen Sitzung starten. Dieser Installer verwendet sudo und pacman -Syu für das ganze System. Auf pearOS keinen Austausch durch inled/calculator oder inled/system-settings erzwingen. Falls pacman einen Dateikonflikt meldet, abbrechen und die Paketquellen prüfen. UIDE hat einen eigenen Rechner. Kein --overwrite verwenden.
+Arbeit speichern und bei einem Upgrade den Installer am besten aus einer anderen Sitzung starten. Dieser Installer verwendet sudo und pacman -Syu für das ganze System. Keinen Austausch durch inled/calculator oder inled/system-settings erzwingen. Falls pacman einen Dateikonflikt meldet, abbrechen und die Paketquellen prüfen. UIDE hat einen eigenen Rechner. Kein --overwrite verwenden.
 
     bash install-uide.sh
 

@@ -111,7 +111,11 @@ night=None
 desktop=None
 screens=screen.Screens(DATA,run,sway,emit)
 deskitems=None
-deskprefs=[False,False]
+deskprefs=[False,False,'']
+scenes={'Flow':'Flow.png','Aurora':'Aurora.jpg','Ember':'Ember.jpg'}
+def styled_icon(appid):
+    path=WEB/'icons'/(deskprefs[2]+appid+'.svg')
+    return str(path if path.is_file() else WEB/'icons'/(appid+'.svg'))
 def refresh_desktop():
     global deskitems
     data=[] if deskprefs[0] else [d for d in deskfiles.items() if deskprefs[1] or not d["name"].startswith(".")]
@@ -132,8 +136,8 @@ def refresh_desktop():
             if appid in apps and apps[appid].get_icon():
                 im=Gtk.Image.new_from_gicon(apps[appid].get_icon())
             elif appid and Path(appid).name==appid and (WEB/'icons'/(appid+'.svg')).is_file():
-                im=Gtk.Image.new_from_file(str(WEB/'icons'/(appid+'.svg')))
-            elif item['dir']:im=Gtk.Image.new_from_file(str(WEB/'icons/Files.svg'))
+                im=Gtk.Image.new_from_file(styled_icon(appid))
+            elif item['dir']:im=Gtk.Image.new_from_file(styled_icon('Files'))
             else:im=Gtk.Image.new_from_icon_name('text-x-generic')
             im.set_pixel_size(40)
             box.append(im)
@@ -156,7 +160,8 @@ def right_click(obj,n,x,y):
     emit('desktop',[x/zoom,y/zoom,el.get_tooltip_text() if el else None])
 
 def wallpaper(p):
-    global desktop,scroll,wallbox
+    global desktop,scroll,wallbox,bg
+    bg=p
     if windowed:return
     if desktop is None:
         desktop=Gtk.ApplicationWindow(application=app)
@@ -326,6 +331,11 @@ def action(k,v):
         emit('photo',dict(name=p.name,url='data:'+mime+';base64,'+base64.b64encode(p.read_bytes()).decode('ascii')))
     elif k=='open': launch('xdg-open',str(local(v)))
     elif k=='web': launch('xdg-open','https://duckduckgo.com/?q='+urllib.parse.quote(v))
+    elif k=='scene' and v in scenes and not windowed:
+        p=WEB/scenes[v]
+        (DATA/'wall').write_text('@'+v)
+        GLib.idle_add(wallpaper,p)
+        emit('accent','' if v=='Flow' else accent(p))
     elif k=='wall':
         p=local(v)
         if p.suffix.lower() not in ['.png','.jpg','.jpeg','.webp']: raise ValueError('Choose an image')
@@ -411,6 +421,7 @@ def message(manager,val):
         shell_zoom(v)
         emit('zoom',v)
     elif k=='desktopPrefs':
+        if len(v)!=3 or v[2] not in ('','Prism-','Ink-'):return
         if v!=deskprefs:deskprefs[:]=v;deskitems=None
     elif k=='hitboxes':
         hitboxes=v
@@ -425,7 +436,7 @@ def message(manager,val):
             except (OSError,ValueError):pass
         notes=DATA/'notes.txt'
         emit('places',[p.name for p in HOME.iterdir() if p.name in ['Desktop','Documents','Downloads','Pictures','Music','Videos'] and p.is_dir()])
-        emit('init',dict(windowed=windowed,lab=lab,zoom=zoom,keyboard=(DATA/'keyboard').read_text() if (DATA/'keyboard').exists() else '',user=pwd.getpwuid(os.getuid()).pw_name,apps=catalog,notes=notes.read_text() if notes.exists() else '',accent=accent(bg) if bg!=WEB/'Flow.png' else ''))
+        emit('init',dict(windowed=windowed,scene=next((k for k,n in scenes.items() if WEB/n==bg),'Custom'),lab=lab,zoom=zoom,keyboard=(DATA/'keyboard').read_text() if (DATA/'keyboard').exists() else '',user=pwd.getpwuid(os.getuid()).pw_name,apps=catalog,notes=notes.read_text() if notes.exists() else '',accent=accent(bg) if bg!=WEB/'Flow.png' else ''))
         region(False)
     elif k=="notes":
         (DATA/"notes.tmp").write_text(v)
@@ -450,11 +461,12 @@ def activate(app):
     bg=WEB/'Flow.png'
     if (DATA/'wall').exists():
         try:
-            custom=local((DATA/'wall').read_text())
+            choice=(DATA/'wall').read_text()
+            custom=WEB/scenes[choice[1:]] if choice.startswith('@') and choice[1:] in scenes else local(choice)
             if custom.is_file():bg=custom
         except ValueError:pass
     win=Gtk.ApplicationWindow(application=app)
-    win.set_title("UIOS · UIDE 4 RC4")
+    win.set_title("UIOS · UIDE 4 RC5")
     win.set_default_size(1200,780)
     if windowed:
         header=Gtk.HeaderBar()

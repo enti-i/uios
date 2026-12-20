@@ -18,6 +18,10 @@ scripts=[]
 hashes=[]
 for filename in re.findall(r'<script defer src="([^"]+)"></script>',html):
     code=(web/filename).read_text()
+    if filename=='studio.js':
+        for name in ['Aurora','Ember']:
+            encoded=data(web/(name+'.jpg'),'image/jpeg').split(',')[1]
+            code=code.replace("'"+name+".jpg'", "URL.createObjectURL(new Blob([Uint8Array.from(atob('"+encoded+"'),c=>c.charCodeAt(0))],{type:'image/jpeg'}))")
     if filename=='shell.js':
         code=code.replace('const native=window.webkit?.messageHandlers?.uide;', 'const native=null;')
         code=code.replace('const native=null;', '''const native=null;
@@ -32,5 +36,5 @@ document.documentElement.style.setProperty('--wall','url('+flowURL+')');''')
     scripts.append('<script>'+code+'</script>')
 html=html[:html.index('<link rel=')]+ '<style>'+css+'</style>'+html[html.index('</head>'):]
 html=html.replace("script-src 'self'",'script-src '+' '.join(hashes)).replace('</body>', ''.join(scripts)+'</body>')
-html=html.replace('UIOS · UIDE 4 • WebDE','UIOS · UIDE 4 RC4 · Interactive preview')
+html=html.replace('UIOS · UIDE 4 • WebDE','UIOS · UIDE 4 RC5 · Interactive preview')
 (root/'preview.html').write_text(html)

@@ -8,7 +8,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const glyphs={search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',power:'M12 2v10M6 5a9 9 0 1 0 12 0',wifi:'M2 8q10-9 20 0M5 12q7-6 14 0M9 16q3-3 6 0M12 20h.1',sound:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 5q6 7 0 14',battery:'M2 7h18v10H2zM22 10v4M5 10h10v4H5z',view:'M2 4h14v14H2zM19 7h3v14H8',bt:'M5 6l13 11-6 5V2l6 5L5 18',sun:'M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0M12 1v2M12 21v2M1 12h2M21 12h2',moon:'M20 15Q9 17 9 3A9 9 0 1 0 20 15Z',up:'M5 15l7-7 7 7',bell:'M4 18h16l-2-4V9a6 6 0 1 0-12 0v5zM10 21h4'};
 const g=k=>`<svg class="glyph" viewBox="0 0 24 24"><path d="${glyphs[k]}"/></svg>`;
 const built=['Files','Photos','Media Player','Text Editor','Browser','Notes','Calendar','Terminal','Settings','Calculator','Clock','Tasks','Monitor','Weather','Network','Audio','Bluetooth','Paint','Capture','Office','Store','Welcome','Colors','Convert','Assistant','Focus','World Clock','Text Tools','Board','File Search','Workspaces'];
-const icon=k=>{const local=built.includes(k)||k==='Start'||k==='File manager';const a=local?null:catalog.find(a=>a.id===k);const src=local?`icons/${k==='File manager'?'Files':k}.svg`:a?.icon?.startsWith('data:image/png;base64,')?a.icon:'icons/App.svg';return `<img alt="" src="${esc(src)}">`};
+const icon=k=>{const local=built.includes(k)||k==='Start'||k==='File manager';const a=local?null:catalog.find(a=>a.id===k);const key=k;if(local)k=iconPrefix()+(k==='File manager'?'Files':k);const src=local?`icons/${k==='File manager'?'Files':k}.svg`:a?.icon?.startsWith('data:image/png;base64,')?a.icon:'icons/App.svg';return `<img alt="" data-icon="${esc(key)}" src="${esc(src)}">`};
 const windowIcon=w=>icon(w.desktop||w.app);
 const btn=(a,t,c='',title='')=>`<button data-a="${esc(a)}" class="${c}" title="${esc(title)}">${t}</button>`;
 let displayInfo=[];
@@ -23,7 +23,7 @@ function theme(){
 }
 function notify(title,body=''){
  alerts.unshift({title,body,time:new Date().toLocaleTimeString()});alerts.length=Math.min(50,alerts.length);
- if(!dnd){$('toast').innerHTML=`<strong>${esc(title)}</strong><p>${esc(body)}</p>`;$('toast').hidden=false;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('toast').hidden=true,3200)}
+ if(!dnd){$('toast').innerHTML=`<strong>${esc(title)}</strong><p>${esc(body)}</p>`;$('toast').hidden=false;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('toast').hidden=true,get('longToast',false)?8000:3200)}
  if(menu==='alerts')center()
 }
 function receive(k,v){
@@ -39,7 +39,7 @@ function receive(k,v){
  if(k==='termEnd'){term?.writeln('\r\n[Shell exited]');return}
  if(k==='devices'){devices={...devices,...v};redrawDevices()}
  if(k==='installed'){installed=v;storeStatus='';if(frames.has('Store'))storeApp()}
- if(k==='init'){if(v.windowed)document.body.classList.add('preview');catalog=v.apps;showDesktop();user=v.user;notes=v.notes;accent=v.accent;applyPrefs();if(!get('welcomed',false))openApp('Welcome');if(menu==='start')start()}
+ if(k==='init'){if(v.windowed)document.body.classList.add('preview');else if(v.scene)save('scene',v.scene);catalog=v.apps;showDesktop();user=v.user;notes=v.notes;accent=v.accent;applyPrefs();if(!get('welcomed',false))openApp('Welcome');if(menu==='start')start()}
  if(k==='status'){state={...state,...v};if(menu==='quick'&&!sub&&!document.querySelector('input:active'))quick();monitor()}
  if(k==='windows'){wins=v;if(menu==='tasks')tasks()}
  if(k==='desktop'){context(v[0],v[1],document.body,v[2]);return}
@@ -70,7 +70,7 @@ function toggle(v){
  ({start,quick,alerts:center,tasks,snap:picker,switch:switcher,power,overflow}[v]||dismiss)();sync()
 }
 function tick(){
- const d=new Date();if($('time')&&(tick.sec!==d.getSeconds()||!$('time').firstChild)){tick.sec=d.getSeconds();$('time').innerHTML=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',...(get('seconds',false)?{second:'2-digit'}:{})})+'<br>'+d.toLocaleDateString()}
+ const d=new Date();if($('time')&&(tick.sec!==d.getSeconds()||!$('time').firstChild)){tick.sec=d.getSeconds();$('time').innerHTML=studioClock(d)}
  if($('clock'))$('clock').textContent=d.toLocaleTimeString();
  if($('watch'))$('watch').textContent=((elapsed+(since?Date.now()-since:0))/1000).toFixed(1)+' s'
 }
@@ -97,7 +97,7 @@ function results(){
  const recommended=list.slice().sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0));
  const rec=recent.map(p=>btn('file:'+p,icon('Files')+`<span class="clip">${esc(p.split('/').pop())}<br><small>Recent file</small></span>`,'entry')).concat(recommended.map(a=>btn('app:'+a.id,icon(a.id)+`<span class="clip">${esc(a.name)}<br><small>${counts[a.id]?'Opened '+counts[a.id]+' times':'Get started'}</small></span>`,'entry')));
  const pages=Math.ceil(list.length/18);
- res.innerHTML=`<div class="between"><h2>Pinned <small style="font-size:11px;opacity:.65">UIOS · UIDE 4 RC4</small></h2>${btn('all','All apps  ›')}</div><div class="grid">${list.slice(page*18,page*18+18).map(a=>item(a,true)).join('')}</div><div class="pages">${pages>1?btn('prev','⌃')+`<small>${page+1}</small>`+btn('next','⌄'):''}</div><div class="between"><h2>Recommended</h2>${btn('more',more?'Less':'More  ›')}</div><div class="list">${rec.slice(0,more?14:6).join('')}</div>`
+ res.innerHTML=`<div class="between"><h2>Pinned <small style="font-size:11px;opacity:.65">UIOS · UIDE 4 RC5</small></h2>${btn('all','All apps  ›')}</div><div class="grid">${list.slice(page*18,page*18+18).map(a=>item(a,true)).join('')}</div><div class="pages">${pages>1?btn('prev','⌃')+`<small>${page+1}</small>`+btn('next','⌄'):''}</div><div class="between"><h2>Recommended</h2>${btn('more',more?'Less':'More  ›')}</div><div class="list">${rec.slice(0,more?14:6).join('')}</div>`
 }
 function power(){fly.innerHTML='<div class="stack"><h2>Power</h2>'+['Lock','Sleep','Restart','Shut down','Log out'].map(a=>btn('power:'+a,a)).join('')+'</div>'}
 function overflow(){fly.innerHTML='<div class="stack"><h2>System</h2>'+['Network','Bluetooth','Audio','Monitor','Settings'].map(a=>item({id:a,name:a})).join('')+'</div>'}
@@ -142,7 +142,7 @@ function openApp(a){
  const max=header.querySelector('[data-a=max]');let timer;
  max.onmouseenter=()=>{if(get('snapHover',false))timer=setTimeout(()=>{if(f.isConnected&&!f.hidden&&menu!=='snap'){raise(a);toggle('snap')}},650)};
  max.onmouseleave=max.onpointerdown=()=>clearTimeout(timer);
- render(a)
+ render(a);placeWindow(a,get('launch:'+a,'Default'))
  }
  raise(a)
 }
@@ -168,11 +168,7 @@ function render(a){
  c.innerHTML='<div class="stack"><h2>Color picker</h2><input style="width:100%;height:220px" type="color" value="#0078d4"><input readonly type="text" value="#0078d4"></div>';
  c.querySelector('input').oninput=e=>c.querySelector('[readonly]').value=e.target.value;return
  }
- if(a==='Convert'){
- c.innerHTML='<div class="stack"><h2>Unit converter</h2><select style="padding:12px"><option>Kilometres to miles</option><option>Celsius to Fahrenheit</option><option>Kilograms to pounds</option><option>Centimetres to inches</option></select><input type="number" value="1"><h1 id="converted"></h1></div>';
- c.oninput=()=>{let n=Number(c.querySelector('input').value);$('converted').textContent=Number([n/1.609344,n*1.8+32,n/.45359237,n/2.54][c.querySelector('select').selectedIndex].toFixed(6))};
- c.oninput();return
- }
+ if(a==='Convert')return unitStudio(c);
  if(a==='Files'){browse(files.path);return}
  if(a==='Notes')return notebookApp();
  if(a==='Clock'){c.innerHTML=`<div class="stack"><h1 id="clock"></h1><p>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}</p><div class="card stack"><h2>Stopwatch</h2><h1 id="watch"></h1><div class="row">${btn('watch',since?'Pause':'Start','primary')}${btn('resetwatch','Reset')}</div></div></div>`;tick();return}
@@ -185,7 +181,7 @@ function monitor(){
 }
 function act(cmd){
  if(menu==='palette'&&cmd!=='palette')dismiss();if(windowAction(cmd)||extraAction(cmd))return;
- if(act4(cmd))return;
+ if(studioAction(cmd)||act4(cmd))return;
  if(extended(cmd))return;
  const [k,...rest]=cmd.split(':'),v=rest.join(':'),f=frames.get(active);
  switch(k){
@@ -220,7 +216,7 @@ function act(cmd){
  let t=get('tasks',[]);if(k==='done')t[v].done=!t[v].done;else if(k==='remove')t.splice(+v,1);else if($('task').value.trim())t.push({name:$('task').value.trim(),done:false});save('tasks',t);render('Tasks');break}
  case 'dir':browse(v);break;
  case 'file':recent=save('recent',[v,...recent.filter(p=>p!==v)].slice(0,20));hideApps();send('open',v);break;
- case 'wall':case 'reset':send(k,v);break
+ case 'wall':if(sessionMode)save('scene','Custom');send(k,v);break;case 'reset':studioAction('scene:Flow');break
  }
 }
 document.onclick=e=>{
@@ -251,10 +247,10 @@ const tool=(a,i,t)=>btn(a,sym(i),'tool',t);
 const row=(i,t,desc,end='')=>`<div class="setting">${sym(i,21)}<div><strong>${esc(t)}</strong><small>${esc(desc)}</small></div>${end}</div>`;
 const toggleBtn=(k,v,enabled=true)=>`<button role="switch" aria-checked="${!!v}" ${enabled?'':'disabled'} data-a="${k}" class="switcher ${v?'checked':''}"><i></i></button>`;
 let sub='',settingsPage='Home',devices={wifi:[],bt:[],outputs:[]},places=[],viewName='Settings';
-const categories={Home:'house',Windows:'panels-top-left',Connections:'plug',Personalization:'palette',Network:'wifi',Bluetooth:'bluetooth',Audio:'volume-2',Display:'monitor',Keyboard:'keyboard',Power:'battery-charging',Notifications:'bell',Accessibility:'accessibility',Privacy:'shield-check',Icons:'shapes',About:'info'};
+const categories={Home:'house',Windows:'panels-top-left',Connections:'plug',Personalization:'palette',Taskbar:'panel-bottom',Effects:'sparkles',Profiles:'layers',Placement:'layout-grid',Network:'wifi',Bluetooth:'bluetooth',Audio:'volume-2',Display:'monitor',Keyboard:'keyboard',Power:'battery-charging',Notifications:'bell',Accessibility:'accessibility',Privacy:'shield-check',Icons:'shapes',About:'info'};
 const colors=['#146ee0','#7046de','#c53887','#c54129','#008775','#057fa2'];
 function applyPrefs(){
- theme();let col=get('color','');if(colors.includes(col))root.style.setProperty('--accent',col);
+ theme();applyStudio();let col=get('color','');if(/^#[a-f0-9]{6}$/i.test(col))root.style.setProperty('--accent',col);
  for(const key of ['contrast','reduce','big','solid','seconds','hideWeather','mono'])root.classList.toggle(key,get(key,false));
  bar()
 }
@@ -294,18 +290,20 @@ function settings(a='Settings'){
  html=`<div data-dev="${page}">${devicePanel(page)}</div>`;if(native)send('devices',page)
  }
  if(page==='Home')html=homeSettings();
+ if(['Taskbar','Effects','Profiles'].includes(page))html=studioPage(page,opt);
+ if(page==='Placement')html=placePage();
  if(page==='Windows')html=opt('outlineMove','square-dashed','Outline while dragging','Move just the border on slower GPUs')+opt('noEdges','panel-top','Disable edge snapping','Keep free placement at the screen edges')+opt('rememberSize','save','Remember size and position','Save normal geometry when closing built-in apps')+btn('resetGeometry','Clear saved positions')+row('command','Command palette','Ctrl + Shift + P or Super + K',btn('palette','Open'))+opt('snapHover','layout-grid','Snap suggestions','Hover over Maximize to choose a layout')+opt('noDesktop','eye-off','Hide desktop icons','Files stay in your Desktop folder')+opt('showDots','eye','Show hidden desktop entries','Include dotfiles')+row('keyboard','Window shortcuts','Super + Up maximizes · Super + M minimizes · Super + F toggles fullscreen');
  if(page==='Connections')html=row('calendar','Google Calendar','Desktop OAuth · primary calendar',btn('app:Calendar','Open'))+row('sparkles','Assistant','Google, Groq or OpenRouter · session key',btn('app:Assistant','Open'))+row('shopping-bag','Flathub','Applications installed for your account',btn('app:Store','Open'));
- if(page==='Personalization')html=`<div class="hero"><div><h2>UIOS</h2><p>Flow · ${get('dark',false)?'Dark':'Light'}</p></div>${btn('app:Files','Choose wallpaper')}</div>
+ if(page==='Personalization')html=stylePicker()+`
  ${opt('dark','moon','Dark appearance','Change shell and built-in apps')}
  <div class="setting">${sym('palette')}<div><strong>Accent</strong><small>Automatic or custom</small></div><div class="row swatches">${btn('color:','Auto')}${colors.map(x=>`<button data-a="color:${x}" aria-label="${x}" style="background:${x}">${get('color','')===x?'✓':''}</button>`).join('')}</div></div>
  ${opt('classic','align-left','Left-aligned taskbar','Move the app dock to the left')}${opt('hideWeather','cloud','Hide weather','Remove the weather button')}${opt('seconds','clock','Show seconds','Taskbar clock')}${btn('reset','Restore original wallpaper')}`;
  if(page==='Display')html=zoomPanel()+displayPanel()+sliders(['brightness'])+row('moon','Night light','Warmer colors after dark',toggleBtn('toggle:night',state.night,available('night')))+row('monitor','Window size',innerWidth+' × '+innerHeight+' logical pixels')+opt('solid','layers','Opaque panels','Reduce transparency');
  if(page==='Keyboard')html=keyboardPanel();
  if(page==='Accessibility')html=opt('reduce','activity','Reduce motion','Disable shell transitions')+opt('big','type','Larger text','Increase base text size')+opt('contrast','contrast','High contrast','Strengthen outlines and text')+opt('mono','palette','Grayscale','Desaturate the web interface');
- if(page==='Notifications')html=row('bell-off','Do not disturb','Keep history without toast banners',toggleBtn('toggle:dnd',dnd))+row('bell','Notification history',alerts.length+' messages',btn('clearHistory','Clear all'));
+ if(page==='Notifications')html=opt('longToast','clock','Longer banners','Keep messages visible for eight seconds')+row('bell-off','Do not disturb','Keep history without toast banners',toggleBtn('toggle:dnd',dnd))+row('bell','Notification history',alerts.length+' messages',btn('clearHistory','Clear all'));
  if(page==='Privacy')html=row('history','Recent files & launches','Clear recommendations and usage counts',btn('forget','Clear'))+row('map-pin','Weather location','Remove saved city and cached forecast',btn('forgetWeather','Forget'))+row('shield','Local data','Notes and tasks stay on this device. Weather queries go to Open-Meteo when requested.');
- if(page==='About')html=`<div class="brand">${icon('Start')}<h1>UIOS · UIDE 4 RC4</h1></div>`+row('user','Account',user)+row('cpu','Platform',state.kernel?'Linux '+state.kernel:'Browser preview')+row('monitor','Graphics','Web interface · '+(native?'WebKitGTK':'browser'))+row('shapes','Icons','UIDE + Lucide · ISC license')+btn('app:Monitor','System Monitor');
+ if(page==='About')html=`<div class="brand">${icon('Start')}<h1>UIOS · UIDE 4 RC5</h1></div>`+row('user','Account',user)+row('cpu','Platform',state.kernel?'Linux '+state.kernel:'Browser preview')+row('monitor','Graphics','Web interface · '+(native?'WebKitGTK':'browser'))+row('shapes','Icons','UIDE + Lucide · ISC license')+btn('app:Monitor','System Monitor');
  if(page==='Icons')html=`<input type="text" placeholder="Search ${Object.keys(symbolPaths).length} symbols" id="iconSearch"><div class="symbols"></div>`;
  c.innerHTML=`<div class="split">${a==='Settings'?`<nav><div class="row identity">${icon('Start')}<b>${esc(user)}</b></div><input id="findSetting" type="text" placeholder="Find a setting">${Object.entries(categories).map(([k,i])=>btn('settings:'+k,sym(i)+k,k===page?'chosen':'')).join('')}</nav>`:''}<div class="pane stack"><h1>${page}</h1>${html}</div></div>`;
  if(a==='Settings'){
@@ -508,8 +506,8 @@ function extended(cmd){
  case 'finish':save('welcomed',true);act('close');toggle('start');break;
  case 'account':if(native)send('sessionList');else notify('UIDE','Account switching requires a login session.');break;
  case 'switchTo':hideApps();send('switchUser',v);break;
- case 'option':save(v,!get(v,false));applyPrefs();settings();showDesktop();break;
- case 'color':save('color',v);applyPrefs();settings();showDesktop();break;
+ case 'option':save(v,!get(v,false));studioRefresh();break;
+ case 'color':save('color',v);studioRefresh();break;
  case 'settings':openApp('Settings');settingsPage=v;settings();if(v==='Display'&&sessionMode)send('displayInfo');break;
  case 'keyboardSet':{const k=$('keyboardLayout').value;if(sessionMode)send('keyboardSet',k);else notify('Keyboard','Change layout in the host desktop');break}
  case 'displayRefresh':send('displayInfo');break;
@@ -611,8 +609,9 @@ function context(x,y,el,name=null){
  }else if(shortcut){
  ctxApp=shortcut.dataset.a.split(':').slice(1).join(':');
  opts=[['app:'+ctxApp,'arrow-up-right','Open'],[get('pins',[]).includes(ctxApp)?'unpin':'pin','pin','Toggle taskbar pin']];
+ if(placeApps.includes(ctxApp))opts.push(['place:'+ctxApp+':Left half','panel-left','Open left'],['place:'+ctxApp+':Right half','panel-right','Open right']);
  if(frames.has(ctxApp))opts.push(['ctxMin','minus','Minimize'],['ctxMax','square',frames.get(ctxApp).uideRestore?'Restore':'Maximize'],null,['closeApp','x','Close window'])
- }else if(el.closest('#bar'))opts=[['menu:tasks','panels-top-left','Task view'],['app:Monitor','activity','System Monitor'],['option:classic','align-left','Toggle alignment'],['settings:Personalization','settings','Taskbar settings']];
+ }else if(el.closest('#bar'))opts=[['menu:tasks','panels-top-left','Task view'],['app:Monitor','activity','System Monitor'],['option:classic','align-left','Toggle alignment'],['settings:Taskbar','settings','Taskbar settings']];
  else if(el.closest('canvas'))opts=[['paintUndo','undo','Undo'],['paintRedo','redo','Redo'],['paintSave','download','Save PNG']];
  else if(frame)opts=[['min','minus','Minimize'],['max','square','Maximize / restore'],['menu:snap','layout-grid','Snap layout'],['centerWindow','align-center','Center window'],['topWindow','pin',frame.classList.contains('pinned')?'Unpin window':'Always on top'],['hideOthers','eye-off','Minimize others'],['arrange:grid','grid-2x2','Tile windows'],['close','x','Close']];
  else opts=[['app:File Search','search','Find files'],['app:Workspaces','layers','Workspaces'],['palette','command','Command palette'],['desktopToggle','monitor','Show / restore desktop'],['newDesk:link','link','New shortcut'],['newDesk:folder','folder-plus','New folder'],['newDesk:file','file-plus','New file'],null,['app:Files','folder','Files'],['app:Terminal','terminal','Open Terminal'],['app:Notes','notebook','Notes'],['app:Capture','scan','Screenshot'],null,['settings:Display','monitor','Display settings'],['settings:Personalization','palette','Personalize'],['toggle:dark','moon','Switch theme'],null,['menu:power','power','Power']];

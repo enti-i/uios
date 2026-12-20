@@ -1,11 +1,11 @@
 'use strict';
 let labSession=false,shellZoom=1,sessionMode=false, deadline=0, desktopItems=get('demoDesktop',[]);
-const settingWords={Display:'monitor resolution brightness scaling scale screen rotation refresh night',Windows:'desktop maximize snap icons',Keyboard:'language input layout',Audio:'speaker microphone volume',Personalization:'appearance wallpaper color accent dark taskbar',Connections:'google calendar ai groq assistant',Network:'wifi internet',Accessibility:'motion text contrast'};
+const settingWords={Display:'monitor resolution brightness scaling scale screen rotation refresh night',Windows:'desktop maximize snap icons',Keyboard:'language input layout',Audio:'speaker microphone volume',Placement:'app launch positions window rules resize tile',Taskbar:'dock tray weather alignment search clock date seconds',Profiles:'save restore theme presets',Effects:'shadows border corners transparency motion',Personalization:'icons style background appearance wallpaper color accent dark taskbar',Connections:'google calendar ai groq assistant',Network:'wifi internet',Accessibility:'motion text contrast'};
 const node=id=>{const el=document.createElement('div');el.id=id;document.body.append(el);return el};
 const surface=node('desktopItems'),banner=node('keepScreen');
 banner.hidden=true;
 function showDesktop(){
- const pref=[get('noDesktop',false),get('showDots',false)];
+ const pref=[get('noDesktop',false),get('showDots',false),iconPrefix()];
  if(sessionMode){surface.innerHTML='';send('desktopPrefs',pref);return}
  surface.innerHTML=desktopItems.map((d,i)=>pref[0]||(!pref[1]&&d.name.startsWith('.'))?'':`<button data-di="${i}" data-a="deskOpen:${i}">${icon(d.link|| (d.dir?'Files':'Text Editor'))}<span>${esc(d.name.replace(/\.uide$/,''))}</span></button>`).join('')
 }
@@ -24,7 +24,7 @@ function createDesk(k){
  sync();$('deskName').focus();$('deskName').onkeydown=e=>{if(e.key==='Enter')act('saveDesk:'+k)}
 }
 function homeSettings(){
- return `<div class="hero"><div><h1>UIOS</h1><p>UIDE 4 · ${esc(user)}</p></div>${icon('Start')}</div>`+['Display','Windows','Personalization','Connections','Keyboard','Audio'].map(a=>row(categories[a],a,settingWords[a].split(' ').slice(0,3).join(' · '),tool('settings:'+a,'chevron-right','Open'))).join('')
+ return `<div class="hero"><div><h1>UIOS</h1><p>UIDE 4 · ${esc(user)}</p></div>${icon('Start')}</div>`+['Personalization','Taskbar','Profiles','Effects','Display','Windows','Connections','Keyboard','Audio'].map(a=>row(categories[a],a,settingWords[a].split(' ').slice(0,3).join(' · '),tool('settings:'+a,'chevron-right','Open'))).join('')
 }
 function zoomPanel(){
  if(!native)return '';
@@ -222,9 +222,8 @@ function render4(a){
  else if(a==='Assistant')assistant();
  else if(a==='Calculator')calcUI();
  else if(a==='Focus')focusApp();
- else if(a==='World Clock'){
- const c=content(a);const update=()=>{if(!c.isConnected)return clearInterval(timer);c.innerHTML='<div class="stack">'+['Europe/Vienna','Europe/London','Europe/Istanbul','Asia/Tokyo','America/New_York','Australia/Sydney'].map(timeZone=>row('clock',timeZone.split('/')[1].replace('_',' '),new Date().toLocaleDateString([],{timeZone}),'<h2>'+new Date().toLocaleTimeString([],{timeZone})+'</h2>')).join('')+'</div>'};const timer=setInterval(update,1000);update()
- }else if(a==='Text Tools'){
+ else if(a==='World Clock')zoneStudio(content(a));
+ else if(a==='Text Tools'){
  content(a).innerHTML='<div class="stack"><div class="row wrap" id="transforms"></div><textarea style="height:260px" id="textTools" placeholder="Paste text here"></textarea><small id="statText"></small></div>';
  const t=$('textTools');t.oninput=()=>$('statText').textContent=t.value.length+' characters · '+(t.value.match(/\S+/g)||[]).length+' words';
  for(const [name,fn] of Object.entries({'Uppercase':s=>s.toUpperCase(),'Lowercase':s=>s.toLowerCase(),'Sort lines':s=>s.split('\n').sort().join('\n'),'Unique lines':s=>[...new Set(s.split('\n'))].join('\n'),'Format JSON':s=>JSON.stringify(JSON.parse(s),null,2)})){

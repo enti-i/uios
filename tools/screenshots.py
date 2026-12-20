@@ -27,10 +27,13 @@ with sync_playwright() as pw:
     snap('start')
     click('app:Settings')
     click('settings:Personalization')
+    click('scene:Aurora')
+    click('pack:Prism')
     snap('settings')
     click('close')
     p.evaluate("openApp('Files')")
     snap('files')
+    p.evaluate("act('scene:Ember');act('pack:Ink')")
     click('close')
     p.evaluate("openApp('Board')")
     for title,stage in [('Test the window controls',2),('Review the icon set',1),('Publish the preview',0),('Check the keyboard layout',0),('Write setup instructions',2)]:
