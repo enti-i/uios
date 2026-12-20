@@ -30,7 +30,11 @@ if mode=='stream':
     dialog.connect('close-request',lambda *_:loop.quit() or False)
     dialog.present()
 else:
-    dialog=Gtk.FileChooserNative.new('Pulse · '+mode,None,Gtk.FileChooserAction.OPEN,'Open','Cancel')
+    dialog=Gtk.FileChooserDialog(title='Pulse · '+mode,action=Gtk.FileChooserAction.OPEN)
+    dialog.add_button('Cancel',Gtk.ResponseType.CANCEL)
+    dialog.add_button('Open',Gtk.ResponseType.ACCEPT)
+    dialog.set_default_response(Gtk.ResponseType.ACCEPT)
+    dialog.set_default_size(850,560)
     dialog.set_select_multiple(mode!='subtitles')
     def respond(d,code):
         if code==Gtk.ResponseType.ACCEPT:
@@ -40,6 +44,7 @@ else:
                 if path:result.append(path)
         loop.quit()
     dialog.connect('response',respond)
-    dialog.show()
+    dialog.connect('close-request',lambda *_:loop.quit() or False)
+    dialog.present()
 loop.run()
-print(json.dumps(result))
+print(json.dumps(result,ensure_ascii=False),flush=True)

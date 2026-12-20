@@ -85,11 +85,14 @@ end
 local function chooser(kind)
     if picking then return end
     picking=true
+    local wasfull=flag('fullscreen')
+    if wasfull then mp.set_property_bool('fullscreen',false) end
     mp.command_native_async({name='subprocess',args={'/usr/bin/python3',(os.getenv('UIDE_PULSE_DIR') or '/usr/local/lib/uide/player')..'/choose.py',kind},
         playback_only=false,capture_stdout=true,capture_stderr=true},function(ok,r)
         picking=false
-        if not ok or not r or r.status~=0 then mp.osd_message('Unable to open chooser');return end
-        local files=utils.parse_json(r.stdout or '') or {}
+        if wasfull then mp.set_property_bool('fullscreen',true) end
+        if not ok or not r or r.status~=0 then mp.osd_message('Unable to open chooser',4);if r then print(r.stderr) end;return end
+        local files=utils.parse_json((r.stdout or ''):match('[^\r\n]+[\r\n]*$') or '') or {}
         for i,file in ipairs(files) do
             if kind=='subtitles' then cmd('sub-add',file,'select')
             else

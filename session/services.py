@@ -17,7 +17,7 @@ def listing(path):
         try:
             s=f.lstat()
             if stat.S_ISREG(s.st_mode) or stat.S_ISDIR(s.st_mode):
-                items.append(dict(name=f.name,path=str(f.relative_to(HOME)),dir=f.is_dir(),mtime=s.st_mtime,size=s.st_size))
+                items.append(dict(name=f.name,uri=f.as_uri(),path=str(f.relative_to(HOME)),dir=f.is_dir(),mtime=s.st_mtime,size=s.st_size))
         except OSError:continue
     return dict(path=path,items=items)
 def change(v):
@@ -143,7 +143,7 @@ def service(k,v,emit):
     if k=='files':emit('files',listing(v))
     elif k=='change':
         try:change(v)
-        finally:emit('files',listing(v['folder']))
+        finally:emit('files',listing(v.get('refresh',v['folder'])))
     elif k=='externalFolder':sp.Popen(['xdg-open',str(local(v))])
     elif k=='nativeTrash':sp.Popen(['gio','open','trash:///'])
     elif k=='savePNG':

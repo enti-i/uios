@@ -10,7 +10,7 @@ mkdir -p "$state/resume"
 pictures="$(xdg-user-dir PICTURES 2>/dev/null || true)"
 mkdir -p "${pictures:-$HOME/Pictures}/Pulse"
 exec mpv --no-config --load-scripts=no --osc=no --idle=yes --force-window=immediate \
-  --geometry=75%x70% --auto-window-resize=no --hwdec=auto-safe --drag-and-drop=append \
+  --geometry=75%x70% --auto-window-resize=no --hwdec=auto-safe --drag-and-drop=auto \
   --screenshot-dir="${pictures:-$HOME/Pictures}/Pulse" --save-position-on-quit --resume-playback=yes --watch-later-dir="$state/resume" \
   --wayland-app-id=org.uios.Pulse --x11-name=org.uios.Pulse --title='UIOS Pulse · ${media-title:Media Player}' \
   --script="$here/pulse.lua" -- "$@"

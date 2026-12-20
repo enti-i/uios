@@ -255,3 +255,7 @@ button.sample{display:flex;flex-direction:column;overflow:hidden;padding:0 0 9px
 #zoneCards time{font-variant-numeric:tabular-nums}
 #allUnits button{min-width:0;padding:12px}
 #allUnits{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+
+.file[draggable=true]{-webkit-user-drag:element}
+.file[draggable=true]>*{pointer-events:none;-webkit-user-drag:none}
+button.fileDrop{outline:2px solid var(--accent);outline-offset:-2px;background:var(--tile)}

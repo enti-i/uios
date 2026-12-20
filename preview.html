@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; script-src 'sha256-raNZubQWxfOGIEJDSKnCwkjjzlCE4UQbMYtalROlZ/E=' 'sha256-S9GBJn648gNtgZvHdNdYvjJ5F5/hnDYKGUKgdsSPGiU=' 'sha256-Q93YpTG1pIKODbDDalXPOibXbuuNEFy9OJxOZDX0gd4=' 'sha256-BhjuRlAFJg8le2sFzUWwp5XeYYCIE+Qhiqgr5nsSY4I=' 'sha256-92mLay4N204DsuE3XAL7XW1H26RzJ9j49n2CAZK7ItE=' 'sha256-oXOacdESY6xJtl4dD1VVPuHtTpMBPrYjXqOpXDEgAZ4=' 'sha256-UpG2caS8si6eaWNhDvFpdb3RpcMzgSnVRG4Sx7N/7Bw=' 'sha256-Q7OJ9/q5Cs9dmS+pWP5RhVrV+qYQgEcIbE/Pd0sB1jU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; script-src 'sha256-raNZubQWxfOGIEJDSKnCwkjjzlCE4UQbMYtalROlZ/E=' 'sha256-S9GBJn648gNtgZvHdNdYvjJ5F5/hnDYKGUKgdsSPGiU=' 'sha256-Q93YpTG1pIKODbDDalXPOibXbuuNEFy9OJxOZDX0gd4=' 'sha256-BhjuRlAFJg8le2sFzUWwp5XeYYCIE+Qhiqgr5nsSY4I=' 'sha256-Jsurr1T6DwpuRjC/KQRjcu/3ITi1QSJo3IZoDcCYRPg=' 'sha256-oXOacdESY6xJtl4dD1VVPuHtTpMBPrYjXqOpXDEgAZ4=' 'sha256-UpG2caS8si6eaWNhDvFpdb3RpcMzgSnVRG4Sx7N/7Bw=' 'sha256-Q7OJ9/q5Cs9dmS+pWP5RhVrV+qYQgEcIbE/Pd0sB1jU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>UIOS · UIDE 4 RC5 · Interactive preview</title><style>:root {
  color-scheme:dark; --accent:#60cdff; --bg:#1b202b; --fg:#f6f8ff; --sub:#bdc6da;
  --acrylic:rgba(25,31,45,.92); --stroke:rgba(255,255,255,.09);
@@ -257,6 +257,10 @@ button.sample{display:flex;flex-direction:column;overflow:hidden;padding:0 0 9px
 #zoneCards time{font-variant-numeric:tabular-nums}
 #allUnits button{min-width:0;padding:12px}
 #allUnits{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+
+.file[draggable=true]{-webkit-user-drag:element}
+.file[draggable=true]>*{pointer-events:none;-webkit-user-drag:none}
+button.fileDrop{outline:2px solid var(--accent);outline-offset:-2px;background:var(--tile)}
 
 /**
  * Copyright (c) 2014 The xterm.js authors. All rights reserved.
@@ -988,14 +992,47 @@ function showFiles(){
  c.innerHTML=`<div class="split"><nav><h3>${native?'Places':'Practice files'}</h3>${btn('browse:.',sym('house')+'Home',path==='.'?'chosen':'')}${dirs.map(p=>btn('browse:'+p,sym('folder')+`<span class="clip">${esc(baseName(p))}</span>`,p===path?'chosen':'')).join('')}${native?btn('nativeTrash',sym('trash-2')+'Trash')+btn('externalFolder',sym('external-link')+'Open externally'):''}</nav><div class="pane filesPane"><div class="tabline">${fileTabs.map((t,i)=>btn('fileTab:'+i,t==='.'?'Home':esc(baseName(t)),i===tabIndex?'chosen':'')+tool('closeFileTab:'+i,'x','Close tab')).join('')}${tool('newFileTab','plus','New tab')}</div>
  <div class="row">${tool('prevDir','arrow-left','Back')}${tool('nextDir','arrow-right','Forward')}${tool('parent','arrow-up','Up')}${tool('reloadDir','refresh-cw','Reload')}<div class="crumbs">${btn('browse:.','Home')}${crumbs.map((n,i)=>' › '+btn('browse:'+crumbs.slice(0,i+1).join('/'),esc(n))).join('')}</div><input id="findfiles" type="text" placeholder="Search folder" value="${esc(queryFiles)}"></div>
  <div class="row filebar">${tool('create:folder','folder-plus','New folder')}${tool('create:file','file-plus','New file')}${tool('copy','copy','Copy')}${tool('cut','scissors','Cut')}${tool('paste','clipboard-paste','Paste')}${tool('rename','pencil','Rename')}${tool('trash','trash-2',native?'Move to Trash':'Remove practice file')}${tool('info','info','Properties')}${tool('showHidden',hiddenFiles?'eye':'eye-off','Hidden files')}${tool('fileview',gridFiles?'list':'layout-grid','Change view')}<select id="sort"><option value="name">Name</option><option value="size">Size</option><option value="mtime">Modified</option></select>${tool('reverse','arrow-up-down','Reverse sort')}</div><div id="filePrompt"></div><div id="items"></div><div id="fileFoot" class="between"></div></div></div>`;
- $('sort').value=sortBy;$('sort').onchange=e=>{sortBy=e.target.value;drawFiles()};
+ fileDrag(c);$('sort').value=sortBy;$('sort').onchange=e=>{sortBy=e.target.value;drawFiles()};
  $('findfiles').oninput=e=>{queryFiles=e.target.value;selection.clear();drawFiles()};drawFiles()
+}
+function fileDrag(c){
+ let paths=null,over=null;
+ function clear(){over?.classList.remove('fileDrop');over=null}
+ function target(e){
+  const node=e.target.closest('.file,[data-a^="browse:"],[data-a^="fileTab:"],[data-a="parent"]');
+  if(!node||!paths)return null;
+  const cmd=node.dataset.a||'',f=shown[Number(node.dataset.index)];
+  const dest=f?.dir?f.path:cmd.startsWith('browse:')?cmd.slice(7):cmd.startsWith('fileTab:')?fileTabs[+cmd.slice(8)]:cmd==='parent'?parentOf(files.path):null;
+  if(!dest||dest===files.path||paths.some(p=>dest===p||dest.startsWith(p+'/')))return null;
+  return {node,dest}
+ }
+ c.ondragstart=e=>{
+  const node=e.target.closest('.file');if(!node)return;
+  const src=shown[+node.dataset.index];
+  paths=selection.has(src.path)?[...selection]:[src.path];
+  e.dataTransfer.effectAllowed='copyMove';
+  e.dataTransfer.setData('text/plain',paths.join('\n'));
+  const uris=paths.map(p=>shown.find(f=>f.path===p)?.uri).filter(Boolean);
+  if(uris.length)e.dataTransfer.setData('text/uri-list',uris.join('\r\n'));
+ };
+ c.ondragover=e=>{
+  clear();const t=target(e);if(!t)return;
+  e.preventDefault();e.dataTransfer.dropEffect=e.ctrlKey?'copy':'move';
+  over=t.node;over.classList.add('fileDrop')
+ };
+ c.ondragleave=e=>{if(!c.contains(e.relatedTarget))clear()};
+ c.ondragend=()=>{clear();paths=null};
+ c.ondrop=e=>{
+  e.preventDefault();const t=target(e);clear();if(!t)return;
+  const items=paths;paths=null;
+  fileOp(e.ctrlKey?'copy':'cut','',t.dest,items)
+ }
 }
 function drawFiles(){
  const area=$('items');if(!area)return;
  shown=files.items.filter(f=>(hiddenFiles||!f.name.startsWith('.'))&&f.name.toLowerCase().includes(queryFiles.toLowerCase())).sort((a,b)=>Number(!!b.dir)-Number(!!a.dir)||(reverse?-1:1)*(sortBy==='name'?a.name.localeCompare(b.name,undefined,{numeric:true}):(a[sortBy]||0)-(b[sortBy]||0)));
  area.className=gridFiles?'filegrid':'filelist';
- area.innerHTML=shown.map((f,i)=>`<button class="file ${selection.has(f.path)?'chosen':''}" data-index="${i}" title="${esc(f.name)}">${f.dir?icon('Files'):sym(fileSymbol(f),gridFiles?36:20)}<span class="clip">${esc(f.name)}</span>${gridFiles?'':`<small>${f.dir?'Folder':sizeText(f.size)}</small><small>${f.mtime?new Date(f.mtime*1000).toLocaleDateString():''}</small>`}</button>`).join('')||'<p class="sub">No items here</p>';
+ area.innerHTML=shown.map((f,i)=>`<button draggable="true" class="file ${selection.has(f.path)?'chosen':''}" data-index="${i}" title="${esc(f.name)}">${f.dir?icon('Files'):sym(fileSymbol(f),gridFiles?36:20)}<span class="clip">${esc(f.name)}</span>${gridFiles?'':`<small>${f.dir?'Folder':sizeText(f.size)}</small><small>${f.mtime?new Date(f.mtime*1000).toLocaleDateString():''}</small>`}</button>`).join('')||'<p class="sub">No items here</p>';
  area.onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=shown[+b.dataset.index];if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)selection.clear();if(selection.has(f.path))selection.delete(f.path);else selection.add(f.path);area.querySelectorAll('button').forEach(x=>x.classList.toggle('chosen',selection.has(shown[+x.dataset.index].path)));fileFoot()};
  area.ondblclick=e=>{if(e.target.closest('button'))fileOpen()};
  fileFoot()
@@ -1015,10 +1052,10 @@ function fileKeys(e){
  if(e.ctrlKey)cmd=({c:'copy',x:'cut',v:'paste',a:'selectAll',h:'showHidden'})[e.key];
  if(cmd){e.preventDefault();act(cmd)}
 }
-function fileOp(op,name=''){
- const paths=op==='paste'?clipFiles.paths:[...selection],kind=op==='paste'?clipFiles.mode:op;
+function fileOp(op,name='',folder=files.path,dropped=null){
+ const paths=op==='paste'?clipFiles.paths:(dropped||[...selection]),kind=op==='paste'?clipFiles.mode:op;
  if(['folder','file','rename'].includes(kind)&&(!name.trim()||name.includes('/')||['.','..'].includes(name)))return notify('Enter a valid name');
- const payload={kind,paths,folder:files.path,name};
+ const payload={kind,paths,folder,name,refresh:files.path};
  if(native){send('change',payload)}
  else{
  let temp=virtual.slice();
@@ -1026,7 +1063,7 @@ function fileOp(op,name=''){
  const add=f=>{if(temp.some(x=>x.path===f.path))throw Error('Name already exists');temp.push(f)};
  if(['folder','file'].includes(kind))add({path:joinPath(files.path,name),dir:kind==='folder',mtime:now()});
  else for(const p of paths){
- const group=temp.filter(x=>x.path===p||x.path.startsWith(p+'/')),dest=joinPath(files.path,kind==='rename'?name:baseName(p));
+ const group=temp.filter(x=>x.path===p||x.path.startsWith(p+'/')),dest=joinPath(folder,kind==='rename'?name:baseName(p));
  if(kind!=='trash'){if(dest.startsWith(p+'/'))throw Error('Cannot move into itself');for(const x of group)add({...x,path:dest+x.path.slice(p.length)})}
  if(kind!=='copy')temp=temp.filter(x=>!group.includes(x))
  }
