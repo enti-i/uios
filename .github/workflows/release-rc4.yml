@@ -18,7 +18,7 @@ jobs:
         run: |
           set -euo pipefail
           for path in downloads/UIOS-UIDE4-RC4.tar.gz preview.html; do
-            gh api "repos/$GH_REPO/contents/$path?ref=$TARGET" -H 'Accept: application/vnd.github.raw+json' > "${path##*/}"
+            curl --fail --silent --show-error --retry 2 "https://raw.githubusercontent.com/enti-i/uios/$TARGET/$path" > "${path##*/}"
           done
           cat > SHA256SUMS <<'SUMS'
           534d1c070ad7c15ad97d3716ecc4f6db35a35d4b013c74577970dff66d021e69  UIOS-UIDE4-RC4.tar.gz
