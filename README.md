@@ -14,7 +14,7 @@
 
 | [Flow](web/Flow.jpg) | [Aurora](web/Aurora.jpg) | [Ember](web/Ember.jpg) |
 | --- | --- | --- |
-| ![Blaue Falten aus gebogenen Bändern](web/Flow.jpg) | ![Polarlicht über einem Bergsee](web/Aurora.jpg) | ![Kupferfarbene Ringe](web/Ember.jpg) |
+| ![Blütenförmige Falten aus fünf geschwungenen blauen Flächen](web/Flow.jpg) | ![Polarlicht über einem Bergsee](web/Aurora.jpg) | ![Kupferfarbene Ringe](web/Ember.jpg) |
 
 Alle drei Motive entstehen aus berechneten 3D-Flächen mit einem eigenen [C++-Renderer](tools/wallpapers.cpp). Die Szenen werden mit 7680 × 4320 Pixeln gerendert und auf 3840 × 2160 Pixel verkleinert. Aurora kombiniert ein Dreiecksnetz mit prozeduralen Lichtern und einer Spiegelung im Wasser.
 

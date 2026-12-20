@@ -84,27 +84,34 @@ void backdrop(int mode){
  buf[y*W+x]=rgb(c);
  }}
 void flow(){
- backdrop(0);
- // Nested, pleated circular strips with rolled highlights.
- for(int i=0;i<16;i++){
- F s=i/15.f;
- auto surface=[&](F a,F b){
- F v=a*2*PI,w=v+.44*s;
- F h=1+.17*cos(3*w+1.3)+.145*sin(5*w+.6*s)+.058*cos(8*w-.7);
- F r=(100+548*s+181*b)*h;
- F z=106*sin(3*w+1.12)+35*cos(6*w-.44)+107-192*s-392*b+48*sin(PI*b+.31);
- return V{r*cos(v),r*sin(v),z}.rot(.43,-.83,-.69)+V{107,192,-100};
+ for(int y=0;y<H;y++)for(int x=0;x<W;x++){
+ F u=F(x)/W,v=F(y)/H;
+ buf[y*W+x]=rgb(mix({157,206,251},{249,253,255},gauss((u-.51)*3.9)*gauss((v-.36)*2.6)+.085f));}
+ // Five nested shells. Twist the radial profile, curl the rim and light the two faces.
+ for(int i=0;i<5;i++){
+ F j=i*1.63f;
+ auto surf=[&](F u,F v){
+ F w=u*PI*2;
+ F a=w+1.95*v-.36*v*v+.179*sin(w*7+j-1.7+.61*v)+.062*cos(w*13+1.6*j+v*1.7);
+ F h=sin(w*7+j)+.50*cos(w*13+1.6*j+v*1.7);
+ F r=(12+v*(830-104*i))*(1+.112*h+.082*sin(w*3+j)+.031*cos(w*21-5*v+j));
+ F z=-100+114*i-366*(1-v)+v*(141*h+75*sin(w*5+v*4+j*.7));
+ return V{r*cos(a)*1.005f,r*sin(a),z}.rot(.038,-0.27,.45)+V{-30,485,-136};
  };
- grid(1152,100,[&](F u,F v){
- V p=surface(u,v);
- V n=(surface(u+.0001,v)-p).cross(surface(u,v+.0002)-p).unit();
- F l=sat(.49+.51*n.dot({-.52,-.65,.55}));
- F sh=sat(.75-.98*v+.2*sin(u*6.28+.5));
- F bright=sat((.23+.72*l+.14*s)*(.43+.61*sh)+.1*n.y);
- V c=mix({3,9,65},{0,84,232},sat(bright*1.48));
- c=mix(c,{19,193,255},sm((bright-.39)*1.74));
- c=c+V{68,103,87}*(powf(1-v,8)*(.24+.65*l)+.32*gauss((n.x+.49)*5));
- c=c*(1-.47*sm(v*1.2))+V{135,168,152}*(.85*exp(-v*96)*(.6+.4*l));
+ grid(2640,270,[&](F u,F v){
+ V p=surf(u,v);
+ V n=(surf(u+.0001,v)-p).cross(surf(u,v+.0001)-p).unit();
+ if(n.z<0)n=n*-1;
+ F l=sat(n.dot({-.54,-.74,.4}));
+ F f=sin(u*2*PI*29+v*6+j)+.48*cos(u*2*PI*47+v*11-j);
+ F q=sm(.1+.56*v+.022*f-.00039*p.y+.414*l+.21*n.x+.06*sin(u*PI*18+j)-.044*i);
+ V c=mix({0,6,78},{0,66,231},sm(q*1.92));
+ c=mix(c,{63,172,255},sm((q-.38)*1.74));
+ c=mix(c,{173,227,255},sm((q-.78)*4.3));
+ F edge=1-v;
+ c=c+V{35,51,59}*(gauss((n.x+.49)*7)*.4+gauss((n.y+.6)*8)*.32);
+ c=c+V{35,51,59}*(gauss((n.x+n.y*.64+.52)*12)*.42+gauss((n.y-.6)*12)*.19);
+ c=c+V{38,121,99}*(.87*powf(1-n.z,3)+.29*exp(-edge*14)+.46*exp(-edge*54)+.71*exp(-edge*393));
  return P{p.proj(),c};});
  }}
 void ember(){
