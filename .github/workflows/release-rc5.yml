@@ -1,0 +1,46 @@
+name: Publish UIDE 4 RC5
+on:
+  push:
+    branches: ['release/4.0.0-rc.5']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the RC5 artifacts and publish the prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: enti-i/uios
+          TARGET: ce2185bc2cdd597ad0539580dc4c286d863dbea3
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in downloads/UIOS-UIDE4-RC5.tar.gz preview.html; do
+            curl --fail --silent --show-error --retry 2 "https://raw.githubusercontent.com/enti-i/uios/$TARGET/$path" > "${path##*/}"
+          done
+          cat > SHA256SUMS <<'SUMS'
+          be50969b538354f42df327bbcdba698d2876368b1d02233f52c9726364a23d4d  UIOS-UIDE4-RC5.tar.gz
+          2f701e41fc5ed189acb3c7d387e347b321b9eaf6dddd2c361f3e5ee04eb3ed6f  preview.html
+          SUMS
+          sha256sum -c SHA256SUMS
+          cat > notes.md <<'NOTES'
+          ## UIOS · UIDE 4 RC5
+
+          ![Personalisierung mit Aurora und Prism](https://raw.githubusercontent.com/enti-i/uios/v4.0.0-rc.5/docs/screenshots/settings.jpg)
+
+          - Drei Hintergründe und drei Icon-Stile, frei kombinierbar in **Settings → Personalization**.
+          - Neue Seiten für Taskleiste, Effekte, Profile und Startpositionen.
+          - 420 Layoutbefehle für 30 Web-Apps mit je 14 Positionen. Mit **Ctrl + Shift + P** nach `Notes right half` suchen.
+          - Weltuhr mit Terminvergleich und Einheitenrechner mit 15 Kategorien und 838 gerichteten Umrechnungen.
+
+          ### Ausprobieren
+
+          **preview.html** herunterladen und im Browser öffnen. **UIOS-UIDE4-RC5.tar.gz** enthält die Desktop-Sitzung für Arch Linux. Bei vorhandener verwalteter UIDE-4-Installation im entpackten Ordner `bash update-desktop.sh` ausführen und neu anmelden. Der Hauptinstaller führt ein Systemupdate aus. **SHA256SUMS** enthält die Prüfsummen beider Dateien.
+
+          Die Browser- und Simulationstests decken keine echte Wayland-Sitzung ab. Native Fensterknöpfe, Monitorwechsel, Boot und Anmeldung sind auf Hardware noch zu prüfen.
+
+          [Installation](https://github.com/enti-i/uios/blob/v4.0.0-rc.5/INSTALL.de.md) · [Screenshots](https://github.com/enti-i/uios/tree/v4.0.0-rc.5/docs/screenshots)
+          NOTES
+          gh release create v4.0.0-rc.5 --target "$TARGET" --prerelease --title "UIOS · UIDE 4 RC5" --notes-file notes.md UIOS-UIDE4-RC5.tar.gz preview.html SHA256SUMS
