@@ -1,0 +1,43 @@
+name: Publish UIDE 4 RC4
+on:
+  push:
+    branches: ['release/4.0.0-rc.4']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the RC4 artifacts and publish the prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: enti-i/uios
+          TARGET: b1ad4055f265b9b8a405d88229eeacff00ff6f25
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in downloads/UIOS-UIDE4-RC4.tar.gz preview.html; do
+            gh api "repos/$GH_REPO/contents/$path?ref=$TARGET" -H 'Accept: application/vnd.github.raw+json' > "${path##*/}"
+          done
+          cat > SHA256SUMS <<'SUMS'
+          534d1c070ad7c15ad97d3716ecc4f6db35a35d4b013c74577970dff66d021e69  UIOS-UIDE4-RC4.tar.gz
+          dbc1a69a00ea0499b830b91feb30fe442be0b9663931bbc99ffcba1ba5c42514  preview.html
+          SUMS
+          sha256sum -c SHA256SUMS
+          cat > notes.md <<'NOTES'
+          ## UIOS · UIDE 4 RC4
+          
+          Erste öffentliche Vorabversion des UIDE-Desktops für Arch Linux und pearOS. Das Paket enthält die Sway-Sitzung und eine zusätzliche experimentelle Labwc-Sitzung für native Fenstersteuerung.
+          
+          - **preview.html** herunterladen und im Browser öffnen. Die Vorschau arbeitet mit Übungsdateien.
+          - **UIOS-UIDE4-RC4.tar.gz** enthält den Desktop, System-Apps, Installer, Icon-Pack und Plymouth-Theme.
+          - **SHA256SUMS** enthält die Prüfsummen beider Downloads.
+          
+          [Installationsanleitung](https://github.com/enti-i/uios/blob/v4.0.0-rc.4/INSTALL.de.md) · [Screenshots](https://github.com/enti-i/uios/tree/v4.0.0-rc.4/docs/screenshots)
+          
+          ### Vor der Installation
+          
+          RC4 ist eine Desktop-Sitzung für ein bestehendes Linux-System. Der Hauptinstaller führt ein Systemupdate aus. Native Fensterknöpfe, Monitorwechsel, Login und Boot sind auf realer Hardware noch nicht vollständig getestet. Die HTML-Vorschau kann ohne Systemänderungen ausprobiert werden.
+          NOTES
+          gh release create v4.0.0-rc.4 --target "$TARGET" --prerelease --title "UIOS · UIDE 4 RC4" --notes-file notes.md UIOS-UIDE4-RC4.tar.gz preview.html SHA256SUMS
