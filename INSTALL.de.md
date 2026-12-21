@@ -4,9 +4,21 @@ UIDE 4 ist die Desktop-Sitzung für UIOS auf Arch Linux. Das Paket basiert auf U
 
 ## RC5 mit 3D-Hintergründen ausprobieren
 
-Das Release-Archiv enthält den Ordner `UIDE4-RC5-Orbit`. Dort zuerst `bash install-uide.sh --check` ausführen. Die separate Datei `preview.html` läuft direkt im Browser. Einstellungen der Vorschau werden getrennt von der echten Sitzung gespeichert.
+Das Release-Archiv enthält den Ordner `UIOS`. Dort zuerst `bash install-uide.sh --check` ausführen. Die separate Datei `preview.html` läuft direkt im Browser. Einstellungen der Vorschau werden getrennt von der echten Sitzung gespeichert.
 
 Unter **Settings → Personalization** ein Bild und einen Icon-Stil wählen. **Profiles** speichert die Kombination. **Placement** gilt für neu geöffnete UIDE-Fenster. Bei einem zu schmalen Fenster die Position auf **Default** setzen und die App neu öffnen. Mit **Settings → Profiles → Restore** werden die Darstellung und Fensteroptionen zurückgesetzt. Gespeicherte Positionen lassen sich unter **Placement → Reset launch positions** löschen.
+
+## Flow mit Ortszeit und Wetter
+
+Flow ist standardmäßig dynamisch. **Set location → Use location** fragt einmal nach dem Standort. Ist der Standortdienst nicht verfügbar oder die Berechtigung verweigert, den Ortsnamen eingeben und einen Treffer auswählen. Alternativ **Use clock only** wählen. Dann verwendet Flow die Gerätezeit mit 06:30 und 18:30 als festen Richtwerten. Unter **Settings → Personalization** lässt sich die Wetterabfrage pausieren oder das ursprüngliche, statische Flow wählen.
+
+Die Stadtsuche übermittelt den Suchbegriff an die Ortssuche von Open-Meteo. Die Vorhersage verwendet auf zwei Dezimalstellen gerundete Koordinaten. Flow speichert Ort und Wetter lokal. Der Standort wird beim Reisen nicht laufend neu ermittelt. **Use location** erneut anklicken, um den Ort zu ändern. Während Dynamic Flow mit Wetter aktiv ist, aktualisiert UIDE die Vorhersage alle 30 Minuten. Nach Fehlern versucht es das nach fünf Minuten erneut. Wetterdaten ab drei Stunden Alter blendet es aus. **Settings → Privacy → Weather location → Forget** löscht die gespeicherten Wetterdaten.
+
+## Updates über GitHub
+
+Unter **Settings → Updates** manuell auf neue Builds prüfen. UIOS lädt `updates.json` und das zum ausgewählten Build gehörende Paket von `raw.githubusercontent.com/enti-i/uios/main/`. Nach deiner Bestätigung prüft der Updater Größe, SHA-256 und Archivstruktur. Er startet das mitgelieferte `update-desktop.sh` als normaler Benutzer in einem eigenen Terminal. Dort die Paket- und Passwortabfragen prüfen. Das Paket und die Prüfsumme stammen aus demselben Repository. Es gibt keine separate Signatur. Nach erfolgreicher Installation einmal abmelden und wieder anmelden.
+
+In der HTML-Vorschau lädt **Latest preview** die aktuelle HTML-Datei und prüft vor dem Speichern Größe und SHA-256. Die neue Datei im Browser öffnen. Lokale Einstellungen können je nach Browser und Dateipfad getrennt sein. Linux wird dabei nicht verändert.
 
 ## Verwaltete UIDE-4-Installation aktualisieren
 
@@ -14,7 +26,7 @@ Im entpackten Ordner als normaler Benutzer ausführen
 
     bash update-desktop.sh
 
-Das Skript fordert über pacman bei Bedarf labwc, libxfce4windowing, gtk3, wdisplays, wlr-randr und mpv an. Wenn pacman einen Dateikonflikt meldet, abbrechen und die Meldung prüfen. Nach dem Paketcheck sichert der Installer die betroffenen Programmdateien unter dem ausgegebenen Pfad in /var/backups-uide-XXXXXXXX. Bei einem Fehler beim Kopieren versucht er die alten Dateien wiederherzustellen. Die Paketinstallation bleibt bestehen. GRUB, Plymouth, die Auswahl des Login-Managers und Nutzerdaten werden durch diesen Update-Befehl nicht geändert.
+Das Skript fordert über pacman bei Bedarf geoclue, foot, labwc, libxfce4windowing, gtk3, wdisplays, wlr-randr und mpv an. Wenn pacman einen Dateikonflikt meldet, abbrechen und die Meldung prüfen. Nach dem Paketcheck sichert der Installer die betroffenen Programmdateien unter dem ausgegebenen Pfad in /var/backups-uide-XXXXXXXX. Bei einem Fehler beim Kopieren versucht er die alten Dateien wiederherzustellen. Die Paketinstallation bleibt bestehen. GRUB, Plymouth, die Auswahl des Login-Managers und Nutzerdaten werden durch diesen Update-Befehl nicht geändert.
 
 Alle Dokumente speichern, vollständig abmelden und am Login **UIOS · UIDE 4** auswählen. Der Eintrag sowie `uide-session` starten Labwc. Als Alternative steht **UIOS · UIDE 4 (Sway)** bereit. In einer freien TTY nach dem Abmelden ist auch `uide-session --sway` möglich. Die neue Sitzungskonfiguration gilt nur für UIDE. Andere Desktops behalten ihre bisherige Auswahl.
 

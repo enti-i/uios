@@ -16,7 +16,7 @@ if not windowed: gi.require_version('Gtk4LayerShell','1.0')
 gi.require_version('WebKit','6.0')
 from gi.repository import Gtk, Gdk, Gio, GLib, WebKit, GdkPixbuf
 if not windowed:from gi.repository import Gtk4LayerShell as Layer
-import services,screen,desktop as deskfiles,cloud
+import services,screen,desktop as deskfiles,cloud,updates
 ROOT=Path(__file__).resolve().parents[1]
 WEB=ROOT/'web'
 ORBIT=str(ROOT/'browser/orbit.py')
@@ -162,8 +162,33 @@ def right_click(obj,n,x,y):
     while el and not isinstance(el,Gtk.Button):el=el.get_parent()
     emit('desktop',[x/zoom,y/zoom,el.get_tooltip_text() if el else None])
 
+flow_texture=None
+location_until=0
+def set_flow_layer(value):
+    global flow_texture
+    if windowed or not isinstance(value,str) or len(value)>1800000:return
+    if value:
+        try:
+            image=base64.b64decode(value,validate=True)
+            if image[:24]!=bytes.fromhex('89504e470d0a1a0a0000000d4948445200000500000002d0'):return
+            flow_texture=Gdk.Texture.new_from_bytes(GLib.Bytes.new(image))
+        except (ValueError,GLib.Error):return
+    else:flow_texture=None
+    if bg==WEB/'Flow.jpg':atmosphere.set_paintable(flow_texture)
+    else:atmosphere.set_paintable(None)
+
+def permission(web,request):
+    global location_until
+    if isinstance(request,WebKit.GeolocationPermissionRequest):
+        if web.get_uri()==URL and time.monotonic()<location_until:
+            request.allow()
+        else:request.deny()
+        location_until=0
+        return True
+    return False
+
 def wallpaper(p):
-    global desktop,scroll,wallbox,bg
+    global desktop,scroll,wallbox,bg,atmosphere
     bg=p
     if windowed:return
     if desktop is None:
@@ -182,6 +207,11 @@ def wallpaper(p):
         desktop.set_child(wallbox)
         scroll=Gtk.ScrolledWindow()
         scroll.set_margin_bottom(48)
+        atmosphere=Gtk.Picture()
+        atmosphere.set_can_target(False)
+        atmosphere.set_can_shrink(True)
+        atmosphere.set_content_fit(Gtk.ContentFit.COVER)
+        wallbox.add_overlay(atmosphere)
         wallbox.add_overlay(scroll)
         desktop.add_controller(gesture)
         def reflow(*args):
@@ -192,6 +222,7 @@ def wallpaper(p):
     pic.set_content_fit(Gtk.ContentFit.COVER)
     pic.set_can_shrink(True)
     wallbox.set_child(pic)
+    atmosphere.set_paintable(flow_texture if p==WEB/"Flow.jpg" else None)
     desktop.present()
     return False
 def status():
@@ -235,6 +266,9 @@ def metrics():
         except Exception as e:print(e,flush=True)
         time.sleep(4)
 def action(k,v):
+    if k=='updateUIOS':
+        updates.handle(v,emit)
+        return
     if lab:
         if k in ('focus','activate','nativeMax','nativeMin','close','wmKey'):
             with lablock:
@@ -416,10 +450,14 @@ def shell_zoom(value):
         region(opened)
 
 def message(manager,val):
-    global opened,deskitems,hitboxes
+    global opened,deskitems,hitboxes,location_until
     if view.get_uri()!=URL:return
     k,v=json.loads(val.to_string())
-    if k in ['termStart','termStop','termInput','termSize']:
+    if k=='requestLocation':
+        location_until=time.monotonic()+12
+    elif k=='flowLayer':
+        set_flow_layer(v)
+    elif k in ['termStart','termStop','termInput','termSize']:
         try:
             if k=='termStart':terminal.start()
             if k=='termStop':terminal.stop()
@@ -503,6 +541,7 @@ def activate(app):
         Layer.set_anchor(win,Layer.Edge.TOP,True)
         Layer.set_exclusive_zone(win,-1)
     view=WebKit.WebView()
+    view.connect("permission-request",permission)
     transparent=Gdk.RGBA()
     transparent.parse("rgba(0,0,0,0)")
     view.set_background_color(transparent)

@@ -29,6 +29,7 @@ function notify(title,body=''){
  if(menu==='alerts')center()
 }
 function receive(k,v){
+ if(k==='uiUpdate'){updateReceived(v);return}
  if(k==='matches'){searchResults(v);return}if(event4(k,v))return;
  if(k==='init'){if(v.keyboard)save('keyboardLayout',v.keyboard)}
  if(k==='windows'){
@@ -41,7 +42,7 @@ function receive(k,v){
  if(k==='termEnd'){term?.writeln('\r\n[Shell exited]');return}
  if(k==='devices'){devices={...devices,...v};redrawDevices()}
  if(k==='installed'){installed=v;storeStatus='';if(frames.has('Store'))storeApp()}
- if(k==='init'){if(v.windowed)document.body.classList.add('preview');else if(v.scene)save('scene',v.scene);catalog=v.apps;showDesktop();user=v.user;notes=v.notes;accent=v.accent;applyPrefs();if(!get('welcomed',false))openApp('Welcome');if(menu==='start')start()}
+ if(k==='init'){if(v.windowed)document.body.classList.add('preview');else if(v.scene)save('scene',v.scene);catalog=v.apps;showDesktop();user=v.user;notes=v.notes;accent=v.accent;applyPrefs();if(!get('welcomed',false))openApp('Welcome');if(menu==='start')start();flowStart()}
  if(k==='status'){state={...state,...v};if(menu==='quick'&&!sub&&!document.querySelector('input:active'))quick();monitor()}
  if(k==='windows'){wins=v;if(menu==='tasks')tasks()}
  if(k==='desktop'){context(v[0],v[1],document.body,v[2]);return}
@@ -136,7 +137,7 @@ function openApp(a){
  dismiss();
  if(!frames.has(a)){
  const f=document.createElement('article');f.className='window';f.dataset.app=a;
- const w=Math.min(a==='Calculator'?405:['Calendar','Board','Workspaces','File Search'].includes(a)?790:['Files','Settings','Weather','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?886:670,innerWidth-16),h=Math.min(['Calculator','Calendar','Board','Workspaces','File Search','Assistant','Weather','Settings','Files','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?618:490,innerHeight-65);
+ const w=Math.min(a==='Calculator'?405:['Calendar','Board','Workspaces','File Search'].includes(a)?790:['Files','Settings','Weather','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?886:670,innerWidth-16),h=Math.min(['Welcome','Calculator','Calendar','Board','Workspaces','File Search','Assistant','Weather','Settings','Files','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?618:490,innerHeight-65);
  Object.assign(f.style,{left:Math.min(innerWidth-w,(innerWidth-w)/2+frames.size*15)+'px',top:Math.max(4,(innerHeight-h-48)/2)+'px',width:w+'px',height:h+'px'});
  f.innerHTML=`<header>${icon(a)}<strong>${a==='Monitor'?'System Monitor':a}</strong>${btn('min',sym('minus',17),'','Minimize')}${btn('max',sym('square',15),'','Maximize')}${btn('close',sym('x',18),'close','Close')}</header><div class="content"></div>`;
  frames.set(a,f);desk.append(f);wireWindow(f);f.onpointerdown=()=>{if(active!==a)raise(a)};
@@ -183,7 +184,7 @@ function monitor(){
 }
 function act(cmd){
  if(menu==='palette'&&cmd!=='palette')dismiss();if(windowAction(cmd)||extraAction(cmd))return;
- if(studioAction(cmd)||act4(cmd))return;
+ if(flowAction(cmd)||updateAction(cmd)||studioAction(cmd)||act4(cmd))return;
  if(extended(cmd))return;
  const [k,...rest]=cmd.split(':'),v=rest.join(':'),f=frames.get(active);
  switch(k){
@@ -218,7 +219,7 @@ function act(cmd){
  let t=get('tasks',[]);if(k==='done')t[v].done=!t[v].done;else if(k==='remove')t.splice(+v,1);else if($('task').value.trim())t.push({name:$('task').value.trim(),done:false});save('tasks',t);render('Tasks');break}
  case 'dir':browse(v);break;
  case 'file':recent=save('recent',[v,...recent.filter(p=>p!==v)].slice(0,20));hideApps();send('open',v);break;
- case 'wall':if(sessionMode)save('scene','Custom');send(k,v);break;case 'reset':studioAction('scene:Flow');break
+ case 'wall':if(sessionMode){save('scene','Custom');flowExample('Live')}send(k,v);break;case 'reset':studioAction('scene:Flow');break
  }
 }
 document.onclick=e=>{
@@ -249,7 +250,7 @@ const tool=(a,i,t)=>btn(a,sym(i),'tool',t);
 const row=(i,t,desc,end='')=>`<div class="setting">${sym(i,21)}<div><strong>${esc(t)}</strong><small>${esc(desc)}</small></div>${end}</div>`;
 const toggleBtn=(k,v,enabled=true)=>`<button role="switch" aria-checked="${!!v}" ${enabled?'':'disabled'} data-a="${k}" class="switcher ${v?'checked':''}"><i></i></button>`;
 let sub='',settingsPage='Home',devices={wifi:[],bt:[],outputs:[]},places=[],viewName='Settings';
-const categories={Home:'house',Windows:'panels-top-left',Connections:'plug',Personalization:'palette',Taskbar:'panel-bottom',Effects:'sparkles',Profiles:'layers',Placement:'layout-grid',Network:'wifi',Bluetooth:'bluetooth',Audio:'volume-2',Display:'monitor',Keyboard:'keyboard',Power:'battery-charging',Notifications:'bell',Accessibility:'accessibility',Privacy:'shield-check',Icons:'shapes',About:'info'};
+const categories={Home:'house',Updates:'refresh-cw',Windows:'panels-top-left',Connections:'plug',Personalization:'palette',Taskbar:'panel-bottom',Effects:'sparkles',Profiles:'layers',Placement:'layout-grid',Network:'wifi',Bluetooth:'bluetooth',Audio:'volume-2',Display:'monitor',Keyboard:'keyboard',Power:'battery-charging',Notifications:'bell',Accessibility:'accessibility',Privacy:'shield-check',Icons:'shapes',About:'info'};
 const colors=['#146ee0','#7046de','#c53887','#c54129','#008775','#057fa2'];
 function applyPrefs(){
  theme();applyStudio();let col=get('color','');if(/^#[a-f0-9]{6}$/i.test(col))root.style.setProperty('--accent',col);
@@ -292,6 +293,7 @@ function settings(a='Settings'){
  html=`<div data-dev="${page}">${devicePanel(page)}</div>`;if(native)send('devices',page)
  }
  if(page==='Home')html=homeSettings();
+ if(page==='Updates')html=updatesPage();
  if(['Taskbar','Effects','Profiles'].includes(page))html=studioPage(page,opt);
  if(page==='Placement')html=placePage();
  if(page==='Windows')html=opt('outlineMove','square-dashed','Outline while dragging','Move just the border on slower GPUs')+opt('noEdges','panel-top','Disable edge snapping','Keep free placement at the screen edges')+opt('rememberSize','save','Remember size and position','Save normal geometry when closing built-in apps')+btn('resetGeometry','Clear saved positions')+row('command','Command palette','Ctrl + Shift + P or Super + K',btn('palette','Open'))+opt('snapHover','layout-grid','Snap suggestions','Hover over Maximize to choose a layout')+opt('noDesktop','eye-off','Hide desktop icons','Files stay in your Desktop folder')+opt('showDots','eye','Show hidden desktop entries','Include dotfiles')+row('keyboard','Window shortcuts','Super + Up maximizes · Super + M minimizes · Super + F toggles fullscreen');
@@ -304,7 +306,7 @@ function settings(a='Settings'){
  if(page==='Keyboard')html=keyboardPanel();
  if(page==='Accessibility')html=opt('reduce','activity','Reduce motion','Disable shell transitions')+opt('big','type','Larger text','Increase base text size')+opt('contrast','contrast','High contrast','Strengthen outlines and text')+opt('mono','palette','Grayscale','Desaturate the web interface');
  if(page==='Notifications')html=opt('longToast','clock','Longer banners','Keep messages visible for eight seconds')+row('bell-off','Do not disturb','Keep history without toast banners',toggleBtn('toggle:dnd',dnd))+row('bell','Notification history',alerts.length+' messages',btn('clearHistory','Clear all'));
- if(page==='Privacy')html=row('history','Recent files & launches','Clear recommendations and usage counts',btn('forget','Clear'))+row('map-pin','Weather location','Remove saved city and cached forecast',btn('forgetWeather','Forget'))+row('shield','Local data','Notes and tasks stay on this device. Weather queries go to Open-Meteo when requested.');
+ if(page==='Privacy')html=row('history','Recent files & launches','Clear recommendations and usage counts',btn('forget','Clear'))+row('map-pin','Weather location','Remove saved city and cached forecast',btn('forgetWeather','Forget'))+row('shield','Local data','Notes and tasks stay on this device. Weather sync checks Open-Meteo every 30 minutes while Dynamic Flow and a location are enabled.');
  if(page==='About')html=`<div class="brand">${icon('Start')}<h1>UIOS · UIDE 4 RC5</h1></div>`+row('user','Account',user)+row('cpu','Platform',state.kernel?'Linux '+state.kernel:'Browser preview')+row('monitor','Graphics','Web interface · '+(native?'WebKitGTK':'browser'))+row('shapes','Icons','UIDE + Lucide · ISC license')+btn('app:Monitor','System Monitor');
  if(page==='Icons')html=`<input type="text" placeholder="Search ${Object.keys(symbolPaths).length} symbols" id="iconSearch"><div class="symbols"></div>`;
  c.innerHTML=`<div class="split">${a==='Settings'?`<nav><div class="row identity">${icon('Start')}<b>${esc(user)}</b></div><input id="findSetting" type="text" placeholder="Find a setting">${Object.entries(categories).map(([k,i])=>btn('settings:'+k,sym(i)+k,k===page?'chosen':'')).join('')}</nav>`:''}<div class="pane stack"><h1>${page}</h1>${html}</div></div>`;
@@ -326,26 +328,17 @@ function weatherApp(){
  const from=Math.max(0,h.time.findIndex(t=>t.slice(0,13)===x.time.slice(0,13)));
  card=`<div class="sky ${x.is_day?'':'evening'}"><div class="between"><div><h2>${esc(city.name)} · ${esc(city.country||'')}</h2><div class="degree">${temp(x.temperature_2m)}</div><h2>${desc}</h2><p>Feels like ${temp(x.apparent_temperature)} · H ${temp(d.temperature_2m_max[0])} L ${temp(d.temperature_2m_min[0])}</p></div>${sym(i,102)}</div></div>
  <div class="hourly">${h.time.slice(from,from+12).map((t,j)=>`<div><small>${esc(t.slice(-5))}</small>${sym(sky(h.weather_code[from+j])[1],24)}<b>${temp(h.temperature_2m[from+j])}</b><small>${h.precipitation_probability[from+j]??'–'}%</small></div>`).join('')}</div>
- <div class="forecast"><div class="card"><h3>7-day forecast</h3>${d.time.map((t,j)=>`<div class="day">${j?new Date(t+'T12:00').toLocaleDateString('en',{weekday:'short'}):'Today'}${sym(sky(d.weather_code[j])[1])}<small>${d.precipitation_probability_max[j]??'–'}%</small><span>${temp(d.temperature_2m_min[j])}</span><b>${temp(d.temperature_2m_max[j])}</b></div>`).join('')}</div><div class="stack">${[['droplets','Humidity',x.relative_humidity_2m+'%'],['wind','Wind',x.wind_speed_10m+' km/h'],['sunrise','Sunrise',d.sunrise[0].slice(-5)],['sunset','Sunset',d.sunset[0].slice(-5)]].map(([i,l,v])=>row(i,l,v)).join('')}</div></div><small>Last retrieved ${new Date(at).toLocaleString()} · Times local to ${esc(city.name)}</small>`
+ <div class="forecast"><div class="card"><h3>7-day forecast</h3>${d.time.map((t,j)=>`<div class="day">${j?new Date(t+'T12:00').toLocaleDateString('en',{weekday:'short'}):'Today'}${sym(sky(d.weather_code[j])[1])}<small>${d.precipitation_probability_max[j]??'–'}%</small><span>${temp(d.temperature_2m_min[j])}</span><b>${temp(d.temperature_2m_max[j])}</b></div>`).join('')}</div><div class="stack">${[['droplets','Humidity',x.relative_humidity_2m+'%'],['wind','Wind',x.wind_speed_10m+' km/h'],['sunrise','Sunrise',esc(d.sunrise[0]?.slice(-5)||'—')],['sunset','Sunset',esc(d.sunset[0]?.slice(-5)||'—')]].map(([i,l,v])=>row(i,l,v)).join('')}</div></div><small>Last retrieved ${new Date(at).toLocaleString()} · Times local to ${esc(city.name)}</small>`
  }
- c.innerHTML=`<div class="stack"><div class="row"><input type="text" id="city" style="flex:1" placeholder="Search city" value="${esc(get('city',''))}">${tool('weather','search','Search')}${forecast?tool('refreshWeather','refresh-cw','Refresh'):''}${btn('unit','°'+unit)}</div><div id="weatherStatus">${esc(weatherMessage)}</div>${card}<small>Weather by Open-Meteo · Locations by GeoNames · Searches send city names and selected coordinates to Open-Meteo.</small></div>`;
+ c.innerHTML=`<div class="stack"><div class="row"><input type="text" id="city" style="flex:1" placeholder="Search city" value="${esc(get('city',''))}">${tool('weather','search','Search')}${tool('flowSetup','locate-fixed','Choose location')}${forecast?tool('refreshWeather','refresh-cw','Refresh'):''}${btn('unit','°'+unit)}</div><div id="weatherStatus">${esc(weatherMessage)}</div>${card}<small>Weather by Open-Meteo · Locations by GeoNames · Searches send city names and selected coordinates to Open-Meteo.</small></div>`;
  $('city').onkeydown=e=>{if(e.key==='Enter')act('weather')}
 }
 function cityList(v){cities=v.results||[];weatherMessage=cities.length?'':'No city found. Try a different spelling.';weatherApp();if(cities.length&&$('weatherStatus'))$('weatherStatus').innerHTML=cities.map((a,i)=>btn('city:'+i,sym('map-pin')+esc([a.name,a.admin1,a.country].filter(Boolean).join(', ')),'entry')).join('')}
-function gotForecast(v){
+function gotForecast(v,quiet=false){
  if(!v.data?.current||!v.data.daily||!v.data.hourly){weatherMessage='Forecast unavailable';weatherApp();return}
  if(JSON.stringify(v.data).includes('<')||JSON.stringify(v.data).includes('>')){weatherMessage='Invalid forecast';weatherApp();return}
- forecast=save('forecast',{...v,at:Date.now()});weatherMessage='';weather=save('weather',v.city.name+' '+temp(v.data.current.temperature_2m));weatherApp();bar()
+ forecast=save('forecast',{...v,at:Date.now()});weatherMessage='';weather=save('weather',v.city.name+' '+temp(v.data.current.temperature_2m));if(!quiet||document.activeElement?.id!=='city')weatherApp();bar();flowPaint()
 }
-async function requestWeather(city){
- const search=typeof city==='string';
- weatherMessage='Loading…';weatherApp();
- const url=search?'https://geocoding-api.open-meteo.com/v1/search?count=6&name='+encodeURIComponent(city):'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:city.latitude,longitude:city.longitude,timezone:'auto',forecast_days:7,current:'temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m',daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset',hourly:'temperature_2m,weather_code,precipitation_probability'});
- try{const r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();const data=await r.json();if(search)cityList(data);else gotForecast({city,data})}
- catch{weatherMessage='Unable to reach Open-Meteo. Check your connection and retry.';weatherApp()}
-}
-
-
 let term,fitAddon,termObserver;
 function endTerminal(){termObserver?.disconnect();term?.dispose();term=null;if(native)send('termStop')}
 function terminalApp(){
@@ -538,7 +531,7 @@ function extended(cmd){
  const [k,v,x,y]=cmd.split(':'),arg=cmd.slice(k.length+1),n=notebook.find(a=>a.id===noteId);
  switch(k){
  case 'accept':{const fn=pending;pending=null;dismiss();if(fn)fn();break}
- case 'finish':save('welcomed',true);act('close');toggle('start');break;
+ case 'finish':save('flowAsked',true);save('welcomed',true);act('close');toggle('start');break;
  case 'account':if(native)send('sessionList');else notify('UIDE','Account switching requires a login session.');break;
  case 'switchTo':hideApps();send('switchUser',v);break;
  case 'option':save(v,!get(v,false));studioRefresh();break;
@@ -553,7 +546,7 @@ function extended(cmd){
  case 'nativeMin':dismiss();send('nativeMin',Number(v));break;
  case 'clearHistory':alerts=[];bar();settings();break;
  case 'forget':counts=save('counts',{});recent=save('recent',[]);notify('History cleared');break;
- case 'forgetWeather':forecast=save('forecast',null);weather=save('weather','Weather');save('city','');weatherMessage='';bar();weatherApp();break;
+
  case 'weather':if($('city').value.trim())requestWeather(save('city',$('city').value.trim()));break;
  case 'city':requestWeather(cities[+v]);break;
  case 'refreshWeather':requestWeather(forecast.city);break;

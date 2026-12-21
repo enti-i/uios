@@ -8,7 +8,7 @@ const profileKeys=[...effectKeys,...dockKeys,'dark','contrast','reduce','solid',
 const sceneName=()=>Object.hasOwn(studioScenes,get('scene','Flow'))?get('scene','Flow'):'Flow';
 function applyStudio(){
  const name=sceneName();
- root.style.setProperty('--wall','url("'+studioScenes[name]+'")');
+ flowPaint();
  for(const k of [...effectKeys,...dockKeys])root.classList.toggle(k,get(k,false));
  if(!accent&&name!=='Flow')root.style.setProperty('--accent',name==='Aurora'?(get('dark',false)?'#67e9d8':'#00796c'):(get('dark',false)?'#ffa581':'#b74221'));
 }
@@ -25,7 +25,7 @@ function stylePicker(){
  const pack=get('pack','Flow'),scene=get('scene','Flow');
  return '<div class="between"><strong>Wallpaper'+(scene==='Custom'?' · Custom':'')+'</strong>'+btn('app:Files','Browse files')+'</div><div class="samples">'+
  Object.keys(studioScenes).map(n=>studioChoice('scene:',n,'<img alt="" src="'+studioScenes[n]+'">',scene)).join('')+
- '</div><div class="between"><strong>App icons</strong><small>31 built-in apps + Start</small></div><div class="samples">'+
+ '</div>'+flowCard()+'<div class="between"><strong>App icons</strong><small>31 built-in apps + Start</small></div><div class="samples">'+
  iconStyles.map(n=>studioChoice('pack:',n,'<div>'+['Files','Settings','Photos'].map(a=>'<img alt="" src="'+(typeof embeddedIcons==='undefined'?'icons/'+iconPrefix(n)+a+'.svg':embeddedIcons[iconPrefix(n)+a])+'">').join('')+'</div>',pack)).join('')+
  '</div>'+row('pipette','Custom accent','Applies across UIDE','<input aria-label="Custom accent" id="customTint" type="color" value="'+esc(get('color','')||'#0078d4')+'">')
 }
@@ -46,7 +46,7 @@ function studioRefresh(){
 }
 function switchScene(n){
  if(!Object.hasOwn(studioScenes,n))return;
- save('scene',n);accent='';if(sessionMode)send('scene',n)
+ save('scene',n);accent='';if(sessionMode)send('scene',n);flowExample('Live');flowPoll()
 }
 function studioAction(cmd){
  const [k,v]=cmd.split(':');

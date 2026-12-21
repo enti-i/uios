@@ -67,11 +67,11 @@ trap rollback ERR
 trap 'rollback 130' INT TERM
 if [[ -d $base ]];then sudo cp -a "$base" "$new";fi
 sudo install -d "$new"/{web/icons,web/vendor,session/lab,browser,player,theme,login}
-sudo install -m644 web/{studio.js,Aurora.jpg,Ember.jpg,index.html,windows.js,uios.js,built.json,symbols.js,extras.js,shell.js,uide-style.css,Flow.jpg} "$new/web/"
+sudo install -m644 web/{flow.js,updates.js,studio.js,Aurora.jpg,Ember.jpg,index.html,windows.js,uios.js,built.json,symbols.js,extras.js,shell.js,uide-style.css,Flow.jpg} "$new/web/"
 sudo install -m644 web/vendor/* "$new/web/vendor/"
 sudo install -m644 web/icons/*.svg "$new/web/icons/"
 sudo install -m644 theme/gtk.css "$new/theme/"
-sudo install -m644 session/{config,host.py,notifications.py,services.py,screen.py,desktop.py,cloud.py} "$new/session/"
+sudo install -m644 session/{config,host.py,notifications.py,services.py,screen.py,desktop.py,cloud.py,updates.py} "$new/session/"
 sudo install -m755 session/{start,start-sway,send,supervise,lock} "$new/session/"
 sudo install -m755 session/lab/{start,watch,autostart} "$new/session/lab/"
 sudo install -m644 session/lab/{bridge.py,layout.py,rc.xml} "$new/session/lab/"

@@ -189,7 +189,7 @@ nav input{width:100%;flex:none}nav button{flex:none}
 .cards,.agenda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .agenda{gap:24px}.eventDay{box-shadow:inset 0 -3px var(--accent)}
 .cards>button{padding:18px 10px;justify-content:flex-start}.cards>.card{min-width:0}
-.hero.intro{min-height:210px;background-position:50% 34%}.intro img,.hero>img{width:56px;height:56px;filter:drop-shadow(0 3px 6px #05193260)}
+.hero.intro{min-height:174px;background:linear-gradient(100deg,#052e85bb,#174bea27),var(--atmos) center 34%/cover,var(--wall) center 34%/cover}.intro img,.hero>img{width:56px;height:56px;filter:drop-shadow(0 3px 6px #05193260)}
 .intro h1{font-size:34px;margin:10px 0}
 .maths .row{gap:4px}.maths .row button{flex:1;padding:9px 5px}
 .maths .display{font-weight:550;user-select:text;font-size:clamp(23px,8cqw,42px)}
@@ -259,3 +259,35 @@ button.sample{display:flex;flex-direction:column;overflow:hidden;padding:0 0 9px
 .file[draggable=true]{-webkit-user-drag:element}
 .file[draggable=true]>*{pointer-events:none;-webkit-user-drag:none}
 button.fileDrop{outline:2px solid var(--accent);outline-offset:-2px;background:var(--tile)}
+
+/* Flow is painted under the desktop icon surface. Linux uses the GTK layer. */
+:root{--atmos:none}
+body.preview:before{content:"";position:fixed;inset:0;background:var(--atmos) center/cover no-repeat;pointer-events:none}
+.flow-block,.update-card{flex:none;border:1px solid var(--stroke);border-radius:11px;background:var(--tile);overflow:hidden}
+.flow-block>.setting{border:0;background:transparent}
+.flow-detail,.geo-entry,.update-card,.update-offer{display:flex;flex-direction:column;gap:12px}
+.flow-detail{padding:0 14px 16px}
+.flow-cover,.update-hero{position:relative;display:flex;background:linear-gradient(100deg,#020b32c7,transparent 90%) center/cover,var(--atmos) center/cover,var(--wall) center/cover;border-radius:10px;color:white;align-items:center;padding:24px;min-height:133px;gap:17px}
+.flow-cover strong,.update-hero strong{display:block;font-weight:650;font-size:30px;letter-spacing:-1px}
+.flow-cover span,.update-hero span{display:block;margin-top:6px;line-height:1.45;font-variant-numeric:tabular-nums}
+.flow-presets,.geo-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.flow-presets button{display:flex;flex:1;flex-direction:column;font-size:11px;gap:7px;border-radius:7px;min-width:49px;padding:12px 4px;background:var(--tile);border:1px solid var(--stroke)}
+.flow-presets button:hover{background:var(--hover)}
+.flow-presets button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:var(--accent);color:var(--accent)}
+.flow-detail .setting{padding:12px}
+.geo-entry input{flex:1;min-width:100px}
+.geo-entry small,.flow-detail small,.update-card small{display:block;line-height:1.5}
+[data-flow-results]:empty{display:none}
+[data-flow-results] button{width:100%;margin-top:5px;text-align:left;justify-content:flex-start;white-space:normal}
+#fly.flow-setup{bottom:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(490px,94vw);padding:14px}
+#fly.flow-setup .stack{padding:16px 8px 6px}
+.update-hero{flex:none;min-height:154px;background:linear-gradient(115deg,#050e37ed,#10399044),var(--wall) center/cover}
+.update-hero img{height:64px;width:64px;filter:drop-shadow(0 6px 12px #00102d7a)}
+.update-card{padding:20px;gap:16px}
+.update-card .geo-row{gap:12px}
+.update-text{flex:1;min-width:130px}
+.update-text strong{font-size:16px;display:block;margin-bottom:4px}
+.update-card .geo-row>svg{color:var(--accent)}
+.update-card progress{accent-color:var(--accent);width:100%}
+.update-offer{padding:16px;border:1px solid var(--stroke);border-radius:9px;line-height:1.5}
+.update-offer button{align-self:flex-start}

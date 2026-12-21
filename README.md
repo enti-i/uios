@@ -3,12 +3,22 @@
   <h1>UIOS · UIDE 4</h1>
   <p>Ein Linux-Desktop mit Web-Oberfläche für Arch Linux</p>
   <p><strong>Release Candidate 5</strong> · Wayland · WebKitGTK · Labwc · Sway</p>
-  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-UIDE4-RC5-Auto.tar.gz">RC5 Orbit herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
+  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-501.tar.gz">Build 501 herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
 </div>
 
 ![UIDE 4 mit geöffnetem Startmenü und zentrierter Taskleiste](docs/screenshots/start.jpg)
 
 **UIDE** steht für *Unified Interface Desktop Environment*. Die Desktop-Sitzung für UIOS verbindet eine Web-Oberfläche mit nativen Linux-Programmen. Du kannst UIDE auf einem bestehenden System installieren oder die Oberfläche im Browser ausprobieren. RC5 ist experimentell. Eine bootfähige ISO gehört nicht zu diesem Release.
+
+## Dynamisches Flow und Updates · Build 501
+
+Flow passt Licht und Farbe an die Tageszeit an. Über **Set location** auf dem Willkommensbildschirm kannst du den Standort einmalig freigeben oder einen Ort eingeben. Die Wetter-App und Flow teilen sich den gewählten Ort. Die Uhrzeit, Sonnenaufgang und Sonnenuntergang richten sich nach dessen Zeitzone. Ohne Ort verwendet Flow die Gerätezeit.
+
+Unter **Settings → Personalization → Dynamic Flow** kannst du Wetter, Standort und Automatik ändern. Probiere dort Sonnenaufgang, Regen, Nebel, Schnee, Gewitter oder Nacht für 30 Sekunden aus. **Live** beendet die Vorschau sofort. Aurora, Ember und eigene Hintergründe bleiben unverändert.
+
+**Settings → Updates → Check for updates** fragt die veröffentlichten Builds aus [enti-i/uios](https://github.com/enti-i/uios) ab. Auf dem Desktop führst du das Update mit **Install update** aus. In der [HTML-Vorschau](https://github.com/enti-i/uios/raw/refs/heads/main/preview.html) wird die neueste geprüfte HTML-Datei heruntergeladen. Die heruntergeladene Datei separat öffnen.
+
+Wer noch keine Update-Seite hat, entpackt [Build 501](https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-501.tar.gz) und startet im Ordner `UIOS` einmalig `bash update-desktop.sh`. Anschließend vollständig abmelden und erneut anmelden.
 
 ## Dateien und Pulse
 
@@ -35,7 +45,7 @@ Die Sitzung **UIOS · UIDE 4** startet jetzt mit Labwc. **UIOS · UIDE 4 (Sway)*
 
 Alle drei Motive entstehen aus berechneten 3D-Flächen mit einem eigenen [C++-Renderer](tools/wallpapers.cpp). Die Szenen werden mit 7680 × 4320 Pixeln gerendert und auf 3840 × 2160 Pixel verkleinert. Aurora kombiniert ein Dreiecksnetz mit prozeduralen Lichtern und einer Spiegelung im Wasser.
 
-**Settings → Personalization** wechselt den Hintergrund. Gespeicherte Motivnamen bleiben gültig. Für Updates aus dem bisherigen RC5 das neue Archiv oben herunterladen, entpacken und im Ordner `UIDE4-RC5-Orbit` den Befehl `bash update-desktop.sh` ausführen. Anschließend abmelden und erneut anmelden. Die ursprüngliche GitHub-Vorabversion bleibt archiviert.
+**Settings → Personalization** wechselt den Hintergrund. Gespeicherte Motivnamen bleiben gültig. Für Updates aus dem bisherigen RC5 das neue Archiv oben herunterladen, entpacken und im Ordner `UIOS` den Befehl `bash update-desktop.sh` ausführen. Anschließend abmelden und erneut anmelden. Die ursprüngliche GitHub-Vorabversion bleibt archiviert.
 
 Wer die Grafiken selbst erzeugen möchte, führt `bash tools/render-wallpapers.sh` mit einem C++17-Compiler, ImageMagick und Python 3 aus. Das Skript ersetzt die drei mitgelieferten Bilder, die Kopie für die Anmeldung und die eingebetteten Bilder in der HTML-Vorschau.
 
@@ -87,7 +97,7 @@ Der erste Test prüft die Projektdateien. Der Fenstermodus benötigt GTK4, WebKi
 | Bestehende UIDE-4-Installation aktualisieren | `bash update-desktop.sh` |
 | Sway aus einer freien TTY starten | `uide-session --sway` |
 
-**Vor der Installation** die [Anleitung](INSTALL.de.md) lesen. Der Hauptinstaller führt ein vollständiges Systemupdate mit pacman aus. Bei Paketkonflikten abbrechen und keine Dateien zwangsweise überschreiben. Nach dem Update vollständig abmelden und am Login die gewünschte Sitzung wählen. Die [SHA-256-Prüfsumme](downloads/SHA256SUMS) gehört zum aktuellen RC5-Orbit-Archiv.
+**Vor der Installation** die [Anleitung](INSTALL.de.md) lesen. Der Hauptinstaller führt ein vollständiges Systemupdate mit pacman aus. Bei Paketkonflikten abbrechen und keine Dateien zwangsweise überschreiben. Nach dem Update vollständig abmelden und am Login die gewünschte Sitzung wählen. Die [SHA-256-Prüfsumme](downloads/SHA256SUMS) gehört zum aktuellen Build.
 
 ### Fenstersteuerung
 
@@ -118,7 +128,13 @@ python3 tools/screenshots.py
 python3 tests/window4.py
 python3 tests/ui4.py
 python3 tests/studio5.py
+python3 tests/flow.py
+python3 tests/updates.py
 ```
+
+### Einen Build für den Updater veröffentlichen
+
+In `web/updates.js` und `session/updates.py` dieselbe höhere Buildnummer eintragen. Im geprüften Arbeitsverzeichnis alle neuen Projektdateien zum Git-Index hinzufügen, dann `python3 tools/package-update.py "Release notes"` ausführen. Die Quelldateien, `preview.html`, das neue Paket in `downloads/`, `downloads/SHA256SUMS` und `updates.json` gemeinsam auf main veröffentlichen. Frühere Pakete unter ihren bisherigen Namen behalten. Einzelne Quellcode-Commits lösen kein Update aus.
 
 Mit der Umgebungsvariable `CHROMIUM` lässt sich ein eigener Browserpfad angeben. Die automatisierten Tests decken die Web-Oberfläche und simulierte Systemfunktionen ab. Native Fensterknöpfe, echte Monitore, Login und Boot müssen auf dem Zielgerät geprüft werden.
 

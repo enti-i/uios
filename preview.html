@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; script-src 'sha256-raNZubQWxfOGIEJDSKnCwkjjzlCE4UQbMYtalROlZ/E=' 'sha256-S9GBJn648gNtgZvHdNdYvjJ5F5/hnDYKGUKgdsSPGiU=' 'sha256-Q93YpTG1pIKODbDDalXPOibXbuuNEFy9OJxOZDX0gd4=' 'sha256-BhjuRlAFJg8le2sFzUWwp5XeYYCIE+Qhiqgr5nsSY4I=' 'sha256-Jsurr1T6DwpuRjC/KQRjcu/3ITi1QSJo3IZoDcCYRPg=' 'sha256-oXOacdESY6xJtl4dD1VVPuHtTpMBPrYjXqOpXDEgAZ4=' 'sha256-UpG2caS8si6eaWNhDvFpdb3RpcMzgSnVRG4Sx7N/7Bw=' 'sha256-Q7OJ9/q5Cs9dmS+pWP5RhVrV+qYQgEcIbE/Pd0sB1jU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://raw.githubusercontent.com https://api.open-meteo.com https://geocoding-api.open-meteo.com; script-src 'sha256-raNZubQWxfOGIEJDSKnCwkjjzlCE4UQbMYtalROlZ/E=' 'sha256-S9GBJn648gNtgZvHdNdYvjJ5F5/hnDYKGUKgdsSPGiU=' 'sha256-Q93YpTG1pIKODbDDalXPOibXbuuNEFy9OJxOZDX0gd4=' 'sha256-BhjuRlAFJg8le2sFzUWwp5XeYYCIE+Qhiqgr5nsSY4I=' 'sha256-zH3v8rrUGHVy7aeZb4Nft6daBWLHlRMtSbkVxErvk5Q=' 'sha256-oXOacdESY6xJtl4dD1VVPuHtTpMBPrYjXqOpXDEgAZ4=' 'sha256-XWHFAGft3qZkgr9UyFf5RrGWif9JYOM9PNUv2ZBebGw=' 'sha256-gpgOsR+a6Vj1e6WoaOWjR7GNn6bK+jz92an4ddzpp34=' 'sha256-IIGkYpAe2OmQsd25b18A7P/kvmkb8RVI9bXywVwzbto=' 'sha256-U806ZfZ/M13jeAh+GYdERuVrvZOwhJAKf5Z+Hi7T7B0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>UIOS · UIDE 4 RC5 · Interactive preview</title><style>:root {
  color-scheme:dark; --accent:#60cdff; --bg:#1b202b; --fg:#f6f8ff; --sub:#bdc6da;
  --acrylic:rgba(25,31,45,.92); --stroke:rgba(255,255,255,.09);
@@ -191,7 +191,7 @@ nav input{width:100%;flex:none}nav button{flex:none}
 .cards,.agenda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .agenda{gap:24px}.eventDay{box-shadow:inset 0 -3px var(--accent)}
 .cards>button{padding:18px 10px;justify-content:flex-start}.cards>.card{min-width:0}
-.hero.intro{min-height:210px;background-position:50% 34%}.intro img,.hero>img{width:56px;height:56px;filter:drop-shadow(0 3px 6px #05193260)}
+.hero.intro{min-height:174px;background:linear-gradient(100deg,#052e85bb,#174bea27),var(--atmos) center 34%/cover,var(--wall) center 34%/cover}.intro img,.hero>img{width:56px;height:56px;filter:drop-shadow(0 3px 6px #05193260)}
 .intro h1{font-size:34px;margin:10px 0}
 .maths .row{gap:4px}.maths .row button{flex:1;padding:9px 5px}
 .maths .display{font-weight:550;user-select:text;font-size:clamp(23px,8cqw,42px)}
@@ -261,6 +261,38 @@ button.sample{display:flex;flex-direction:column;overflow:hidden;padding:0 0 9px
 .file[draggable=true]{-webkit-user-drag:element}
 .file[draggable=true]>*{pointer-events:none;-webkit-user-drag:none}
 button.fileDrop{outline:2px solid var(--accent);outline-offset:-2px;background:var(--tile)}
+
+/* Flow is painted under the desktop icon surface. Linux uses the GTK layer. */
+:root{--atmos:none}
+body.preview:before{content:"";position:fixed;inset:0;background:var(--atmos) center/cover no-repeat;pointer-events:none}
+.flow-block,.update-card{flex:none;border:1px solid var(--stroke);border-radius:11px;background:var(--tile);overflow:hidden}
+.flow-block>.setting{border:0;background:transparent}
+.flow-detail,.geo-entry,.update-card,.update-offer{display:flex;flex-direction:column;gap:12px}
+.flow-detail{padding:0 14px 16px}
+.flow-cover,.update-hero{position:relative;display:flex;background:linear-gradient(100deg,#020b32c7,transparent 90%) center/cover,var(--atmos) center/cover,var(--wall) center/cover;border-radius:10px;color:white;align-items:center;padding:24px;min-height:133px;gap:17px}
+.flow-cover strong,.update-hero strong{display:block;font-weight:650;font-size:30px;letter-spacing:-1px}
+.flow-cover span,.update-hero span{display:block;margin-top:6px;line-height:1.45;font-variant-numeric:tabular-nums}
+.flow-presets,.geo-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.flow-presets button{display:flex;flex:1;flex-direction:column;font-size:11px;gap:7px;border-radius:7px;min-width:49px;padding:12px 4px;background:var(--tile);border:1px solid var(--stroke)}
+.flow-presets button:hover{background:var(--hover)}
+.flow-presets button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:var(--accent);color:var(--accent)}
+.flow-detail .setting{padding:12px}
+.geo-entry input{flex:1;min-width:100px}
+.geo-entry small,.flow-detail small,.update-card small{display:block;line-height:1.5}
+[data-flow-results]:empty{display:none}
+[data-flow-results] button{width:100%;margin-top:5px;text-align:left;justify-content:flex-start;white-space:normal}
+#fly.flow-setup{bottom:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(490px,94vw);padding:14px}
+#fly.flow-setup .stack{padding:16px 8px 6px}
+.update-hero{flex:none;min-height:154px;background:linear-gradient(115deg,#050e37ed,#10399044),var(--wall) center/cover}
+.update-hero img{height:64px;width:64px;filter:drop-shadow(0 6px 12px #00102d7a)}
+.update-card{padding:20px;gap:16px}
+.update-card .geo-row{gap:12px}
+.update-text{flex:1;min-width:130px}
+.update-text strong{font-size:16px;display:block;margin-bottom:4px}
+.update-card .geo-row>svg{color:var(--accent)}
+.update-card progress{accent-color:var(--accent);width:100%}
+.update-offer{padding:16px;border:1px solid var(--stroke);border-radius:9px;line-height:1.5}
+.update-offer button{align-self:flex-start}
 
 /**
  * Copyright (c) 2014 The xterm.js authors. All rights reserved.
@@ -610,6 +642,7 @@ function notify(title,body=''){
  if(menu==='alerts')center()
 }
 function receive(k,v){
+ if(k==='uiUpdate'){updateReceived(v);return}
  if(k==='matches'){searchResults(v);return}if(event4(k,v))return;
  if(k==='init'){if(v.keyboard)save('keyboardLayout',v.keyboard)}
  if(k==='windows'){
@@ -622,7 +655,7 @@ function receive(k,v){
  if(k==='termEnd'){term?.writeln('\r\n[Shell exited]');return}
  if(k==='devices'){devices={...devices,...v};redrawDevices()}
  if(k==='installed'){installed=v;storeStatus='';if(frames.has('Store'))storeApp()}
- if(k==='init'){if(v.windowed)document.body.classList.add('preview');else if(v.scene)save('scene',v.scene);catalog=v.apps;showDesktop();user=v.user;notes=v.notes;accent=v.accent;applyPrefs();if(!get('welcomed',false))openApp('Welcome');if(menu==='start')start()}
+ if(k==='init'){if(v.windowed)document.body.classList.add('preview');else if(v.scene)save('scene',v.scene);catalog=v.apps;showDesktop();user=v.user;notes=v.notes;accent=v.accent;applyPrefs();if(!get('welcomed',false))openApp('Welcome');if(menu==='start')start();flowStart()}
  if(k==='status'){state={...state,...v};if(menu==='quick'&&!sub&&!document.querySelector('input:active'))quick();monitor()}
  if(k==='windows'){wins=v;if(menu==='tasks')tasks()}
  if(k==='desktop'){context(v[0],v[1],document.body,v[2]);return}
@@ -717,7 +750,7 @@ function openApp(a){
  dismiss();
  if(!frames.has(a)){
  const f=document.createElement('article');f.className='window';f.dataset.app=a;
- const w=Math.min(a==='Calculator'?405:['Calendar','Board','Workspaces','File Search'].includes(a)?790:['Files','Settings','Weather','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?886:670,innerWidth-16),h=Math.min(['Calculator','Calendar','Board','Workspaces','File Search','Assistant','Weather','Settings','Files','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?618:490,innerHeight-65);
+ const w=Math.min(a==='Calculator'?405:['Calendar','Board','Workspaces','File Search'].includes(a)?790:['Files','Settings','Weather','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?886:670,innerWidth-16),h=Math.min(['Welcome','Calculator','Calendar','Board','Workspaces','File Search','Assistant','Weather','Settings','Files','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?618:490,innerHeight-65);
  Object.assign(f.style,{left:Math.min(innerWidth-w,(innerWidth-w)/2+frames.size*15)+'px',top:Math.max(4,(innerHeight-h-48)/2)+'px',width:w+'px',height:h+'px'});
  f.innerHTML=`<header>${icon(a)}<strong>${a==='Monitor'?'System Monitor':a}</strong>${btn('min',sym('minus',17),'','Minimize')}${btn('max',sym('square',15),'','Maximize')}${btn('close',sym('x',18),'close','Close')}</header><div class="content"></div>`;
  frames.set(a,f);desk.append(f);wireWindow(f);f.onpointerdown=()=>{if(active!==a)raise(a)};
@@ -764,7 +797,7 @@ function monitor(){
 }
 function act(cmd){
  if(menu==='palette'&&cmd!=='palette')dismiss();if(windowAction(cmd)||extraAction(cmd))return;
- if(studioAction(cmd)||act4(cmd))return;
+ if(flowAction(cmd)||updateAction(cmd)||studioAction(cmd)||act4(cmd))return;
  if(extended(cmd))return;
  const [k,...rest]=cmd.split(':'),v=rest.join(':'),f=frames.get(active);
  switch(k){
@@ -799,7 +832,7 @@ function act(cmd){
  let t=get('tasks',[]);if(k==='done')t[v].done=!t[v].done;else if(k==='remove')t.splice(+v,1);else if($('task').value.trim())t.push({name:$('task').value.trim(),done:false});save('tasks',t);render('Tasks');break}
  case 'dir':browse(v);break;
  case 'file':recent=save('recent',[v,...recent.filter(p=>p!==v)].slice(0,20));hideApps();send('open',v);break;
- case 'wall':if(sessionMode)save('scene','Custom');send(k,v);break;case 'reset':studioAction('scene:Flow');break
+ case 'wall':if(sessionMode){save('scene','Custom');flowExample('Live')}send(k,v);break;case 'reset':studioAction('scene:Flow');break
  }
 }
 document.onclick=e=>{
@@ -830,7 +863,7 @@ const tool=(a,i,t)=>btn(a,sym(i),'tool',t);
 const row=(i,t,desc,end='')=>`<div class="setting">${sym(i,21)}<div><strong>${esc(t)}</strong><small>${esc(desc)}</small></div>${end}</div>`;
 const toggleBtn=(k,v,enabled=true)=>`<button role="switch" aria-checked="${!!v}" ${enabled?'':'disabled'} data-a="${k}" class="switcher ${v?'checked':''}"><i></i></button>`;
 let sub='',settingsPage='Home',devices={wifi:[],bt:[],outputs:[]},places=[],viewName='Settings';
-const categories={Home:'house',Windows:'panels-top-left',Connections:'plug',Personalization:'palette',Taskbar:'panel-bottom',Effects:'sparkles',Profiles:'layers',Placement:'layout-grid',Network:'wifi',Bluetooth:'bluetooth',Audio:'volume-2',Display:'monitor',Keyboard:'keyboard',Power:'battery-charging',Notifications:'bell',Accessibility:'accessibility',Privacy:'shield-check',Icons:'shapes',About:'info'};
+const categories={Home:'house',Updates:'refresh-cw',Windows:'panels-top-left',Connections:'plug',Personalization:'palette',Taskbar:'panel-bottom',Effects:'sparkles',Profiles:'layers',Placement:'layout-grid',Network:'wifi',Bluetooth:'bluetooth',Audio:'volume-2',Display:'monitor',Keyboard:'keyboard',Power:'battery-charging',Notifications:'bell',Accessibility:'accessibility',Privacy:'shield-check',Icons:'shapes',About:'info'};
 const colors=['#146ee0','#7046de','#c53887','#c54129','#008775','#057fa2'];
 function applyPrefs(){
  theme();applyStudio();let col=get('color','');if(/^#[a-f0-9]{6}$/i.test(col))root.style.setProperty('--accent',col);
@@ -873,6 +906,7 @@ function settings(a='Settings'){
  html=`<div data-dev="${page}">${devicePanel(page)}</div>`;if(native)send('devices',page)
  }
  if(page==='Home')html=homeSettings();
+ if(page==='Updates')html=updatesPage();
  if(['Taskbar','Effects','Profiles'].includes(page))html=studioPage(page,opt);
  if(page==='Placement')html=placePage();
  if(page==='Windows')html=opt('outlineMove','square-dashed','Outline while dragging','Move just the border on slower GPUs')+opt('noEdges','panel-top','Disable edge snapping','Keep free placement at the screen edges')+opt('rememberSize','save','Remember size and position','Save normal geometry when closing built-in apps')+btn('resetGeometry','Clear saved positions')+row('command','Command palette','Ctrl + Shift + P or Super + K',btn('palette','Open'))+opt('snapHover','layout-grid','Snap suggestions','Hover over Maximize to choose a layout')+opt('noDesktop','eye-off','Hide desktop icons','Files stay in your Desktop folder')+opt('showDots','eye','Show hidden desktop entries','Include dotfiles')+row('keyboard','Window shortcuts','Super + Up maximizes · Super + M minimizes · Super + F toggles fullscreen');
@@ -885,7 +919,7 @@ function settings(a='Settings'){
  if(page==='Keyboard')html=keyboardPanel();
  if(page==='Accessibility')html=opt('reduce','activity','Reduce motion','Disable shell transitions')+opt('big','type','Larger text','Increase base text size')+opt('contrast','contrast','High contrast','Strengthen outlines and text')+opt('mono','palette','Grayscale','Desaturate the web interface');
  if(page==='Notifications')html=opt('longToast','clock','Longer banners','Keep messages visible for eight seconds')+row('bell-off','Do not disturb','Keep history without toast banners',toggleBtn('toggle:dnd',dnd))+row('bell','Notification history',alerts.length+' messages',btn('clearHistory','Clear all'));
- if(page==='Privacy')html=row('history','Recent files & launches','Clear recommendations and usage counts',btn('forget','Clear'))+row('map-pin','Weather location','Remove saved city and cached forecast',btn('forgetWeather','Forget'))+row('shield','Local data','Notes and tasks stay on this device. Weather queries go to Open-Meteo when requested.');
+ if(page==='Privacy')html=row('history','Recent files & launches','Clear recommendations and usage counts',btn('forget','Clear'))+row('map-pin','Weather location','Remove saved city and cached forecast',btn('forgetWeather','Forget'))+row('shield','Local data','Notes and tasks stay on this device. Weather sync checks Open-Meteo every 30 minutes while Dynamic Flow and a location are enabled.');
  if(page==='About')html=`<div class="brand">${icon('Start')}<h1>UIOS · UIDE 4 RC5</h1></div>`+row('user','Account',user)+row('cpu','Platform',state.kernel?'Linux '+state.kernel:'Browser preview')+row('monitor','Graphics','Web interface · '+(native?'WebKitGTK':'browser'))+row('shapes','Icons','UIDE + Lucide · ISC license')+btn('app:Monitor','System Monitor');
  if(page==='Icons')html=`<input type="text" placeholder="Search ${Object.keys(symbolPaths).length} symbols" id="iconSearch"><div class="symbols"></div>`;
  c.innerHTML=`<div class="split">${a==='Settings'?`<nav><div class="row identity">${icon('Start')}<b>${esc(user)}</b></div><input id="findSetting" type="text" placeholder="Find a setting">${Object.entries(categories).map(([k,i])=>btn('settings:'+k,sym(i)+k,k===page?'chosen':'')).join('')}</nav>`:''}<div class="pane stack"><h1>${page}</h1>${html}</div></div>`;
@@ -907,26 +941,17 @@ function weatherApp(){
  const from=Math.max(0,h.time.findIndex(t=>t.slice(0,13)===x.time.slice(0,13)));
  card=`<div class="sky ${x.is_day?'':'evening'}"><div class="between"><div><h2>${esc(city.name)} · ${esc(city.country||'')}</h2><div class="degree">${temp(x.temperature_2m)}</div><h2>${desc}</h2><p>Feels like ${temp(x.apparent_temperature)} · H ${temp(d.temperature_2m_max[0])} L ${temp(d.temperature_2m_min[0])}</p></div>${sym(i,102)}</div></div>
  <div class="hourly">${h.time.slice(from,from+12).map((t,j)=>`<div><small>${esc(t.slice(-5))}</small>${sym(sky(h.weather_code[from+j])[1],24)}<b>${temp(h.temperature_2m[from+j])}</b><small>${h.precipitation_probability[from+j]??'–'}%</small></div>`).join('')}</div>
- <div class="forecast"><div class="card"><h3>7-day forecast</h3>${d.time.map((t,j)=>`<div class="day">${j?new Date(t+'T12:00').toLocaleDateString('en',{weekday:'short'}):'Today'}${sym(sky(d.weather_code[j])[1])}<small>${d.precipitation_probability_max[j]??'–'}%</small><span>${temp(d.temperature_2m_min[j])}</span><b>${temp(d.temperature_2m_max[j])}</b></div>`).join('')}</div><div class="stack">${[['droplets','Humidity',x.relative_humidity_2m+'%'],['wind','Wind',x.wind_speed_10m+' km/h'],['sunrise','Sunrise',d.sunrise[0].slice(-5)],['sunset','Sunset',d.sunset[0].slice(-5)]].map(([i,l,v])=>row(i,l,v)).join('')}</div></div><small>Last retrieved ${new Date(at).toLocaleString()} · Times local to ${esc(city.name)}</small>`
+ <div class="forecast"><div class="card"><h3>7-day forecast</h3>${d.time.map((t,j)=>`<div class="day">${j?new Date(t+'T12:00').toLocaleDateString('en',{weekday:'short'}):'Today'}${sym(sky(d.weather_code[j])[1])}<small>${d.precipitation_probability_max[j]??'–'}%</small><span>${temp(d.temperature_2m_min[j])}</span><b>${temp(d.temperature_2m_max[j])}</b></div>`).join('')}</div><div class="stack">${[['droplets','Humidity',x.relative_humidity_2m+'%'],['wind','Wind',x.wind_speed_10m+' km/h'],['sunrise','Sunrise',esc(d.sunrise[0]?.slice(-5)||'—')],['sunset','Sunset',esc(d.sunset[0]?.slice(-5)||'—')]].map(([i,l,v])=>row(i,l,v)).join('')}</div></div><small>Last retrieved ${new Date(at).toLocaleString()} · Times local to ${esc(city.name)}</small>`
  }
- c.innerHTML=`<div class="stack"><div class="row"><input type="text" id="city" style="flex:1" placeholder="Search city" value="${esc(get('city',''))}">${tool('weather','search','Search')}${forecast?tool('refreshWeather','refresh-cw','Refresh'):''}${btn('unit','°'+unit)}</div><div id="weatherStatus">${esc(weatherMessage)}</div>${card}<small>Weather by Open-Meteo · Locations by GeoNames · Searches send city names and selected coordinates to Open-Meteo.</small></div>`;
+ c.innerHTML=`<div class="stack"><div class="row"><input type="text" id="city" style="flex:1" placeholder="Search city" value="${esc(get('city',''))}">${tool('weather','search','Search')}${tool('flowSetup','locate-fixed','Choose location')}${forecast?tool('refreshWeather','refresh-cw','Refresh'):''}${btn('unit','°'+unit)}</div><div id="weatherStatus">${esc(weatherMessage)}</div>${card}<small>Weather by Open-Meteo · Locations by GeoNames · Searches send city names and selected coordinates to Open-Meteo.</small></div>`;
  $('city').onkeydown=e=>{if(e.key==='Enter')act('weather')}
 }
 function cityList(v){cities=v.results||[];weatherMessage=cities.length?'':'No city found. Try a different spelling.';weatherApp();if(cities.length&&$('weatherStatus'))$('weatherStatus').innerHTML=cities.map((a,i)=>btn('city:'+i,sym('map-pin')+esc([a.name,a.admin1,a.country].filter(Boolean).join(', ')),'entry')).join('')}
-function gotForecast(v){
+function gotForecast(v,quiet=false){
  if(!v.data?.current||!v.data.daily||!v.data.hourly){weatherMessage='Forecast unavailable';weatherApp();return}
  if(JSON.stringify(v.data).includes('<')||JSON.stringify(v.data).includes('>')){weatherMessage='Invalid forecast';weatherApp();return}
- forecast=save('forecast',{...v,at:Date.now()});weatherMessage='';weather=save('weather',v.city.name+' '+temp(v.data.current.temperature_2m));weatherApp();bar()
+ forecast=save('forecast',{...v,at:Date.now()});weatherMessage='';weather=save('weather',v.city.name+' '+temp(v.data.current.temperature_2m));if(!quiet||document.activeElement?.id!=='city')weatherApp();bar();flowPaint()
 }
-async function requestWeather(city){
- const search=typeof city==='string';
- weatherMessage='Loading…';weatherApp();
- const url=search?'https://geocoding-api.open-meteo.com/v1/search?count=6&name='+encodeURIComponent(city):'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:city.latitude,longitude:city.longitude,timezone:'auto',forecast_days:7,current:'temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m',daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset',hourly:'temperature_2m,weather_code,precipitation_probability'});
- try{const r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();const data=await r.json();if(search)cityList(data);else gotForecast({city,data})}
- catch{weatherMessage='Unable to reach Open-Meteo. Check your connection and retry.';weatherApp()}
-}
-
-
 let term,fitAddon,termObserver;
 function endTerminal(){termObserver?.disconnect();term?.dispose();term=null;if(native)send('termStop')}
 function terminalApp(){
@@ -1119,7 +1144,7 @@ function extended(cmd){
  const [k,v,x,y]=cmd.split(':'),arg=cmd.slice(k.length+1),n=notebook.find(a=>a.id===noteId);
  switch(k){
  case 'accept':{const fn=pending;pending=null;dismiss();if(fn)fn();break}
- case 'finish':save('welcomed',true);act('close');toggle('start');break;
+ case 'finish':save('flowAsked',true);save('welcomed',true);act('close');toggle('start');break;
  case 'account':if(native)send('sessionList');else notify('UIDE','Account switching requires a login session.');break;
  case 'switchTo':hideApps();send('switchUser',v);break;
  case 'option':save(v,!get(v,false));studioRefresh();break;
@@ -1134,7 +1159,7 @@ function extended(cmd){
  case 'nativeMin':dismiss();send('nativeMin',Number(v));break;
  case 'clearHistory':alerts=[];bar();settings();break;
  case 'forget':counts=save('counts',{});recent=save('recent',[]);notify('History cleared');break;
- case 'forgetWeather':forecast=save('forecast',null);weather=save('weather','Weather');save('city','');weatherMessage='';bar();weatherApp();break;
+
  case 'weather':if($('city').value.trim())requestWeather(save('city',$('city').value.trim()));break;
  case 'city':requestWeather(cities[+v]);break;
  case 'refreshWeather':requestWeather(forecast.city);break;
@@ -1554,7 +1579,7 @@ const profileKeys=[...effectKeys,...dockKeys,'dark','contrast','reduce','solid',
 const sceneName=()=>Object.hasOwn(studioScenes,get('scene','Flow'))?get('scene','Flow'):'Flow';
 function applyStudio(){
  const name=sceneName();
- root.style.setProperty('--wall','url("'+studioScenes[name]+'")');
+ flowPaint();
  for(const k of [...effectKeys,...dockKeys])root.classList.toggle(k,get(k,false));
  if(!accent&&name!=='Flow')root.style.setProperty('--accent',name==='Aurora'?(get('dark',false)?'#67e9d8':'#00796c'):(get('dark',false)?'#ffa581':'#b74221'));
 }
@@ -1571,7 +1596,7 @@ function stylePicker(){
  const pack=get('pack','Flow'),scene=get('scene','Flow');
  return '<div class="between"><strong>Wallpaper'+(scene==='Custom'?' · Custom':'')+'</strong>'+btn('app:Files','Browse files')+'</div><div class="samples">'+
  Object.keys(studioScenes).map(n=>studioChoice('scene:',n,'<img alt="" src="'+studioScenes[n]+'">',scene)).join('')+
- '</div><div class="between"><strong>App icons</strong><small>31 built-in apps + Start</small></div><div class="samples">'+
+ '</div>'+flowCard()+'<div class="between"><strong>App icons</strong><small>31 built-in apps + Start</small></div><div class="samples">'+
  iconStyles.map(n=>studioChoice('pack:',n,'<div>'+['Files','Settings','Photos'].map(a=>'<img alt="" src="'+(typeof embeddedIcons==='undefined'?'icons/'+iconPrefix(n)+a+'.svg':embeddedIcons[iconPrefix(n)+a])+'">').join('')+'</div>',pack)).join('')+
  '</div>'+row('pipette','Custom accent','Applies across UIDE','<input aria-label="Custom accent" id="customTint" type="color" value="'+esc(get('color','')||'#0078d4')+'">')
 }
@@ -1592,7 +1617,7 @@ function studioRefresh(){
 }
 function switchScene(n){
  if(!Object.hasOwn(studioScenes,n))return;
- save('scene',n);accent='';if(sessionMode)send('scene',n)
+ save('scene',n);accent='';if(sessionMode)send('scene',n);flowExample('Live');flowPoll()
 }
 function studioAction(cmd){
  const [k,v]=cmd.split(':');
@@ -1714,8 +1739,314 @@ document.addEventListener('change',e=>{
 });
 
 </script><script>'use strict';
+// Flow shares one forecast, one city and one timer with Weather. Never request
+// position at boot. An explicit button is the only way to enable geolocation.
+const FLOW_TTL=30*60*1000, FLOW_STALE=3*60*60*1000;
+const flowOn=()=>get('scene','Flow')==='Flow' && get('dynamicFlow',true);
+const validPlace=c=>c && typeof c.name==='string' && Number.isFinite(c.latitude) &&
+ Math.abs(c.latitude)<=90 && Number.isFinite(c.longitude) && Math.abs(c.longitude)<=180;
+let flowDemo='',flowTimer,flowKey='',flowLayer='',flowStatus='',flowResults=[],flowSeq=0;
+let climateJob=0,climateController=null,flowRetry=0,flowBusy=false,flowStarted=false;
+const flowPlace=()=>validPlace(forecast?.city)?forecast.city:null;
+const flowWeather=()=>get('flowWeather',true);
+const flowSamples={Live:'refresh-cw',Sunrise:'sunrise',Day:'sun',Sunset:'sunset',Night:'moon',Rain:'cloud-rain',Snow:'snowflake',Fog:'cloud-fog',Storm:'cloud-lightning'};
+function flowNow(now=Date.now(),demo=flowDemo){
+ const city=flowPlace(),data=forecast?.data, use=flowWeather()&&city;
+ let clock=new Date(now),parts;
+ if(use&&data.timezone){
+  try{
+   parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:data.timezone,hourCycle:'h23',
+    year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(clock).map(p=>[p.type,p.value]));
+  }catch{}
+ }
+ const iso=parts?[parts.year,parts.month,parts.day].join('-'):[clock.getFullYear(),String(clock.getMonth()+1).padStart(2,'0'),String(clock.getDate()).padStart(2,'0')].join('-');
+ const minute=parts?Number(parts.hour)*60+Number(parts.minute):clock.getHours()*60+clock.getMinutes();
+ const day=use?data.daily.time.indexOf(iso):-1;
+ const solar=(s,f)=>typeof s==='string'&&/T\d\d:\d\d/.test(s)?Number(s.slice(11,13))*60+Number(s.slice(14,16)):f;
+ const rise=solar(day>=0&&data.daily.sunrise[day],390),set=solar(day>=0&&data.daily.sunset[day],1110);
+ const fresh=use&&now-forecast.at>=0&&now-forecast.at<FLOW_STALE;
+ let phase=minute<rise-42||minute>=set+48?'Night':minute<rise+66?'Sunrise':minute<set-62?'Day':'Sunset';
+ if(fresh&&day>=0&&(!data.daily.sunrise[day]||!data.daily.sunset[day]))phase=data.current.is_day?'Day':'Night';
+ const n=fresh?data.current.weather_code:null;
+ let effect=n==null?'':n>=95?'Storm':n===85||n===86||(n>=71&&n<=77)?'Snow':n>=51?'Rain':n>=45?'Fog':n===3?'Cloudy':n>0?'Clouds':'Clear';
+ if(demo){phase=['Sunrise','Sunset','Night','Day'].includes(demo)?demo:'Day';effect=demo===phase?'Clear':demo}
+ const x=demo?.5:Math.min(1,Math.max(0,Math.round((minute-rise)/Math.max(1,set-rise)*40)/40));
+ return {phase,effect,x,fresh,minute,iso};
+}
+// The texture contains light and weather only. The original 4K render stays
+// untouched, with the same transparent overlay under desktop icons on GTK.
+function flowTexture({phase,effect,x}){
+ const c=document.createElement('canvas'),w=c.width=1280,h=c.height=720,g=c.getContext('2d');
+ const fill=v=>{g.fillStyle=v;g.fillRect(0,0,w,h)};
+ function haze(x,y,r,col){
+  const v=g.createRadialGradient(x*w,y*h,0,x*w,y*h,r*w);
+  v.addColorStop(0,col);v.addColorStop(1,col.slice(0,7)+'00');fill(v)
+ }
+ const shade=g.createLinearGradient(0,0,0,h);
+ const stops={Sunrise:['#63468680','#ffad717a','#f6748252'],Day:['#468fff14','#ffffff00','#1641ad0c'],
+  Sunset:['#2a1056bd','#ea647f89','#45114e94'],Night:['#020524ed','#0b1552b9','#050627dc']}[phase];
+ stops.forEach((v,i)=>shade.addColorStop(i/2,v));fill(shade);
+ if(phase==='Night')haze(.72,.15,.43,'#6582e04f');
+ if(phase==='Sunrise')haze(.11,.35,.64,'#ffdea4ef');
+ if(phase==='Sunset')haze(.92,.44,.55,'#ff963ccf');
+ if(phase==='Day')haze(.12+x*.76,-.07,.42,effect==='Clear'?'#ffedac99':'#d7f0ff52');
+ const tones={Clouds:'#526b9540',Cloudy:'#374f7e82',Rain:'#14294b92',Snow:'#b6ddff52',Fog:'#b1c6de76',Storm:'#0a0c36ae'};
+ if(tones[effect])fill(tones[effect]);
+ if(effect==='Storm')haze(.23,.18,.6,'#a488ff75');
+ const mist=effect==='Fog'||effect==='Cloudy'||effect==='Clouds';
+ if(mist){haze(.16,.27,.54,'#ffffff8a');haze(.84,effect==='Fog'?.65:.12,.48,'#d7deee96')}
+ if(phase==='Night'&&mist)fill('#06153573');
+ let seed=2145;
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ const rain=effect==='Rain'||effect==='Storm',snow=effect==='Snow';
+ if(rain||snow||phase==='Night'&&!mist){
+  g.lineCap='round';
+  for(let i=0;i<(rain?640:snow?450:260);i++){
+   const a=rand()*w,b=rand()*h,s=rand();
+   g.beginPath();
+   if(rain){
+    g.strokeStyle='rgba(194,229,255,'+(.065+s*.22)+')';g.lineWidth=.55+s*.68;
+    g.moveTo(a,b);g.lineTo(a-3-7*s,b+7+s*19);g.stroke()
+   }else{
+    g.fillStyle='rgba(246,251,255,'+(snow?.23+.68*s:.06+.64*s*(1-b/h))+')';
+    g.arc(a,b,.38+(snow?2.45:.94)*s*s,0,Math.PI*2);g.fill()
+   }
+  }
+ }
+ return c.toDataURL('image/png')
+}
+function flowPaint(){
+ const model=flowNow(),on=flowOn(),key=on?[model.phase,model.effect,model.x,sessionMode].join(':'):'off';
+ if(flowKey!==key){
+  flowKey=key;flowLayer=on?flowTexture(model):'';
+  root.style.setProperty('--atmos',on?'url("'+flowLayer+'")':'none');
+  if(sessionMode)send('flowLayer',flowLayer?flowLayer.split(',')[1]:'');
+ }
+ const base='url("'+studioScenes[sceneName()]+'")';
+ root.style.setProperty('--wall',base);
+ root.dataset.flow=on?model.phase:'Off';root.dataset.sky=on?model.effect:'';
+ const status=document.querySelector('[data-flow-caption]');
+ if(status)status.textContent=flowCaption(model);
+}
+function flowCaption(m=flowNow()){
+ if(!flowOn())return 'Original wallpaper';
+ const time=String(Math.floor(m.minute/60)).padStart(2,'0')+':'+String(m.minute%60).padStart(2,'0');
+ return [flowDemo?'Preview':time,m.phase,m.effect,flowDemo?'':m.fresh?flowPlace().name:flowWeather()&&flowPlace()?'Offline · clock only':'Clock only'].filter(Boolean).join(' · ')
+}
+function flowForm(){
+ return '<div class="geo-entry"><div class="geo-row">'+btn('flowLocate',sym('locate-fixed',17)+' Use location')+
+  '<input type="text" data-flow-city autocomplete="off" placeholder="Town or city" aria-label="Town or city" maxlength="86">'+
+  btn('flowSearch',sym('search',17),'primary','Find city')+'</div><small>Location is optional. City searches and approximate coordinates go to Open-Meteo. Saved on this device.</small><div data-flow-results role="status"></div></div>'
+}
+function flowCard(){
+ if(get('scene','Flow')!=='Flow')return '';
+ const on=flowOn(),place=flowPlace();
+ return '<div class="flow-block">'+row('sun-moon','Dynamic Flow','Follows local daylight and weather',toggleBtn('flowToggle',on))+
+ (on?'<div class="flow-detail"><div class="flow-cover"><div><strong>Flow</strong><span data-flow-caption>'+esc(flowCaption())+'</span></div></div>'+
+ '<div class="flow-presets">'+Object.entries(flowSamples).map(([v,i])=>'<button title="'+v+'" aria-pressed="'+((flowDemo||'Live')===v)+'" data-a="flowDemo:'+v+'">'+sym(i,17)+v+'</button>').join('')+'</div>'+
+ '<small>Try a look for 30 seconds. Live follows the clock and the selected location.</small>'+
+ row('cloud-sun','Weather sync',place?place.name+' · '+(flowWeather()?'every 30 min':'paused'):'Choose a location or use the clock only',toggleBtn('flowWeather',flowWeather()))+
+ (flowWeather()?flowForm():'')+
+ (place?'<div class="geo-row">'+(flowWeather()?btn('flowRefresh',sym('refresh-cw',16)+' Refresh'):'')+btn('forgetWeather','Forget location')+'</div>':'')+
+ '<small data-flow-status>'+esc(flowStatus||'Weather by Open-Meteo · Locations by GeoNames')+'</small></div>':'')+'</div>'
+}
+function flowMessage(s,results=[]){
+ flowStatus=s;flowResults=results;
+ document.querySelectorAll('[data-flow-results]').forEach(el=>{
+  el.innerHTML='<small>'+esc(s)+'</small>'+results.map((c,i)=>btn('flowChoose:'+i,sym('map-pin',16)+esc([c.name,c.admin1,c.country].filter(Boolean).join(', ')),'entry')).join('')
+ });
+ document.querySelectorAll('[data-flow-status]').forEach(el=>el.textContent=results.length?'':s)
+}
+function flowDialog(){
+ menu='flowSetup';fly.hidden=false;fly.className='flow-setup';
+ fly.innerHTML='<div class="flow-cover"><div><strong>Flow</strong><span>'+esc(flowCaption())+'</span></div></div><div class="stack"><h2>Weather for your desktop</h2><p>Choose your location to match Flow to sunrise, sunset and the weather.</p>'+flowForm()+btn('flowClock','Use clock only')+'</div>';
+ sync()
+}
+function flowRefreshUI(){
+ flowPaint();
+ if(settingsPage==='Personalization'&&content('Settings')){
+  const pane=content('Settings').querySelector('.pane'),scroll=pane?.scrollTop;
+  settings();if(scroll)content('Settings').querySelector('.pane').scrollTop=scroll
+ }
+}
+function flowExample(look){
+ clearTimeout(flowTimer);flowDemo=look==='Live'?'':look;
+ if(flowDemo)flowTimer=setTimeout(()=>flowExample('Live'),30000);
+ flowPaint();
+ document.querySelectorAll('[data-a^="flowDemo:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='flowDemo:'+(flowDemo||'Live')))
+}
+function flowPoll(){
+ flowPaint();
+ if(!flowOn()||!flowWeather()||!flowPlace()||flowBusy||Date.now()<flowRetry||!navigator.onLine)return;
+ if(Date.now()-forecast.at>=FLOW_TTL||Date.now()<forecast.at)requestWeather(flowPlace(),'background')
+}
+function flowStart(){
+ if(flowStarted)return;flowStarted=true;
+ flowPoll();setInterval(flowPoll,60000);
+ window.addEventListener('online',()=>{flowRetry=0;flowPoll()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)flowPoll()});
+ if(flowOn()&&flowWeather()&&!flowPlace()&&get('welcomed',false)&&!get('flowAsked',false)){
+  save('flowAsked',true);flowDialog()
+ }
+}
+function flowFocusCity(msg){
+ flowMessage(msg);
+ const element=document.querySelector('#fly [data-flow-city]')||content('Settings')?.querySelector('[data-flow-city]');
+ element?.focus()
+}
+function locateFlow(){
+ const id=++flowSeq;
+ const failure=()=>{if(id===flowSeq)flowFocusCity('Location unavailable. Enter your town or city instead.')};
+ if(!navigator.geolocation){failure();return}
+ flowMessage('Finding your approximate location…');
+ if(native)send('requestLocation');
+ navigator.geolocation.getCurrentPosition(p=>{
+  if(id!==flowSeq)return;
+  requestWeather({name:'Current location',latitude:+p.coords.latitude.toFixed(2),longitude:+p.coords.longitude.toFixed(2)},'flow')
+ },failure,{enableHighAccuracy:false,maximumAge:600000,timeout:10000})
+}
+function flowAction(cmd){
+ const [k,v]=cmd.split(':');
+ if(k==='flowSetup')flowDialog();
+ else if(k==='flowLocate')locateFlow();
+ else if(k==='flowSearch'){
+  const name=(document.querySelector('#fly [data-flow-city]')||content('Settings')?.querySelector('[data-flow-city]'))?.value.trim();
+  if(name?.length>=2)requestWeather(name,'flow');else flowFocusCity('Enter at least two characters.')
+ }else if(k==='flowChoose'){if(flowResults[v])requestWeather(flowResults[v],'flow')}
+ else if(k==='flowDemo'&&Object.hasOwn(flowSamples,v))flowExample(v);
+ else if(['flowWeather','flowToggle','flowClock','forgetWeather'].includes(k)){
+  cancelClimate();flowStatus='';flowResults=[];save('flowAsked',true);
+  if(k==='flowToggle')save('dynamicFlow',!get('dynamicFlow',true));
+  if(k==='flowWeather')save('flowWeather',!flowWeather());
+  if(k==='flowClock'){save('flowWeather',false);dismiss();if(content('Welcome'))welcome()}
+  if(k==='forgetWeather'){
+   forecast=null;cities=[];weather='Weather';weatherMessage='';
+   for(const name of ['forecast','city','weather'])localStorage.removeItem(name);
+   weatherApp();bar()
+  }
+  flowExample('Live');flowRefreshUI();flowPoll()
+ }else if(k==='flowRefresh'&&flowPlace())requestWeather(flowPlace(),'flow');
+ else return false;
+ return true
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.matches('[data-flow-city]')){e.preventDefault();flowAction('flowSearch')}
+});
+function cancelClimate(){
+ flowSeq++;climateJob++;climateController?.abort();flowBusy=false;flowRetry=0
+}
+async function requestWeather(city,source='weather'){
+ const search=typeof city==='string',fromApp=source==='weather',auto=source==='background';
+ if(!search&&!validPlace(city))return;
+ cancelClimate();const job=climateJob,controller=climateController=new AbortController();
+ flowBusy=true;
+ const status=msg=>{if(fromApp){weatherMessage=msg;weatherApp()}else if(auto){flowStatus=msg;const el=document.querySelector('[data-flow-status]');if(el)el.textContent=msg}else flowMessage(msg)};
+ if(!auto)status('Loading…');
+ const stop=setTimeout(()=>controller.abort(),12000);
+ const url=search?'https://geocoding-api.open-meteo.com/v1/search?count=6&name='+encodeURIComponent(city):
+  'https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:city.latitude.toFixed(2),longitude:city.longitude.toFixed(2),timezone:'auto',forecast_days:7,current:'temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m',daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset',hourly:'temperature_2m,weather_code,precipitation_probability'});
+ try{
+  const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  if(job!==climateJob)return;
+  if(search){
+   const results=(data.results||[]).filter(validPlace).slice(0,6);
+   if(fromApp)cityList({results});else flowMessage(results.length?'Select your town or city':'No results. Try another spelling.',results);
+   return
+  }
+  if(!Number.isFinite(data.current?.temperature_2m)||!Number.isInteger(data.current?.weather_code)||
+     typeof data.current?.time!=='string'||!['time','sunrise','sunset','temperature_2m_max','temperature_2m_min','precipitation_probability_max','weather_code'].every(k=>Array.isArray(data.daily?.[k])&&data.daily[k].length)||
+     !['time','temperature_2m','weather_code','precipitation_probability'].every(k=>Array.isArray(data.hourly?.[k])&&data.hourly[k].length)||
+     /[<>]/.test(JSON.stringify(data)))throw Error();
+  const place={name:city.name,country:city.country||'',latitude:+city.latitude.toFixed(2),longitude:+city.longitude.toFixed(2)};
+  if(source==='flow')save('flowWeather',true);
+  save('flowAsked',true);save('city',place.name);
+  gotForecast({city:place,data},auto);flowStatus='Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · Open-Meteo';
+  if(!auto){flowExample('Live');flowRefreshUI();if(menu==='flowSetup')dismiss();if(content('Welcome'))welcome()}
+  else status(flowStatus);
+ }catch{
+  if(job!==climateJob)return;
+  flowRetry=Date.now()+5*60000;
+  status('Open-Meteo unavailable. '+(flowNow().fresh?'Using recent weather.':'Using the clock.')+' Try again later.')
+ }finally{clearTimeout(stop);if(job===climateJob)flowBusy=false}
+}
+
+</script><script>'use strict';
+const UIOS_BUILD=501;
+const UIOS_CHANNEL='https://raw.githubusercontent.com/enti-i/uios/main/';
+let updateInfo={status:'idle',message:'Check for published updates from GitHub.'};
+let checkedAt=get('uiosChecked',0);
+const isUpdating=()=>['checking','verifying','downloading','installing'].includes(updateInfo.status);
+function updatesPage(){
+ const u=updateInfo,busy=isUpdating(),preview=!native,offer=u.status==='available';
+ const graphic=busy?'loader-circle':u.status==='current'||u.status==='installed'?'circle-check':u.status==='error'?'circle-alert':offer?'download':'refresh-cw';
+ const check='<button class="primary" data-a="checkUIOS" '+(busy||u.status==='installed'?'disabled':'')+'>'+sym('refresh-cw',16)+'Check for updates</button>';
+ return '<section class="update-hero">'+icon('Start')+'<div><strong>UIOS</strong><span>UIDE 4 · Build '+UIOS_BUILD+(preview?' · Browser preview':' · Desktop')+'</span></div></section>'+
+ '<div class="update-card '+(busy?'busy':'')+'"><div class="geo-row">'+sym(graphic,28)+'<div class="update-text" role="status"><strong>'+esc(u.message)+'</strong><small>'+(checkedAt?'Last checked '+esc(new Date(checkedAt).toLocaleString()):'No checks yet')+'</small></div></div>'+
+ (busy?'<progress aria-label="Update progress"></progress>':'')+
+ (offer?'<div class="update-offer"><b>Build '+u.build+' · '+(u.size/1048576).toFixed(1)+' MiB</b><p>'+esc(u.notes)+'</p>'+btn('applyUIOS',sym('download',16)+(preview?'Download new preview':'Install update'),'primary')+'</div>':'')+
+ '<div class="geo-row">'+check+(preview&&!busy&&!offer?btn('downloadPreview',sym('download',16)+' Latest preview'):'')+'</div></div>'+
+ row('git-branch','Stable channel','GitHub · enti-i/uios · main')+
+ row(preview?'globe':'shield-check',preview?'Preview updates':'Installation',preview?'The browser downloads a verified HTML file. Open it to try the latest build. No system files change.':'UIOS verifies the published SHA-256 checksum. Confirm installation in the terminal, then sign out and back in.')+
+ row('cloud-sun','Dynamic Flow','Wallpaper, location and local weather',btn('settings:Personalization','Personalize'))
+}
+function updateReceived(info){
+ updateInfo=info;
+ if(['available','current'].includes(info.status))checkedAt=save('uiosChecked',Date.now());
+ if(content('Settings')&&settingsPage==='Updates'){
+  const pane=content('Settings').querySelector('.pane');if(pane)pane.innerHTML='<h1>Updates</h1>'+updatesPage()
+ }else if(['installed','error','available'].includes(info.status))notify('UIOS Update',info.message)
+}
+async function previewManifest(){
+ const r=await fetch(UIOS_CHANNEL+'updates.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error();
+ const v=await r.json(),p=v.preview;
+ if(v.schema!==1||!Number.isSafeInteger(v.build)||v.build<1||v.build>99999999||typeof v.notes!=='string'||v.notes.length>700||
+    !Number.isInteger(p?.bytes)||p.bytes<=0||p.bytes>32*1024*1024||!/^[a-f0-9]{64}$/.test(p.sha256))throw Error();
+ return {build:v.build,size:p.bytes,digest:p.sha256,notes:v.notes}
+}
+async function previewCheck(download=false){
+ updateReceived({status:'checking',message:'Checking GitHub…'});
+ try{
+  const result=await previewManifest();
+  if(download&&result.build>=UIOS_BUILD)return downloadHTML(result);
+  updateReceived(result.build>UIOS_BUILD?{...result,status:'available',message:'A new preview is available.'}:{status:'current',message:'Your preview is up to date.'})
+ }catch{updateReceived({status:'error',message:'GitHub unavailable. Check your connection and try again.'})}
+}
+async function downloadHTML(info){
+ updateReceived({status:'downloading',message:'Downloading preview from GitHub…'});
+ try{
+  const response=await fetch(UIOS_CHANNEL+'preview.html',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(65000)});
+  if(!response.ok)throw Error();
+  const data=await response.arrayBuffer();
+  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+  if(data.byteLength!==info.size||sha!==info.digest)throw Error();
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([data],{type:'text/html'}));link.download='UIOS-'+info.build+'-Preview.html';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  updateReceived({status:'downloaded',message:'Preview verified. Open the downloaded HTML file.'})
+ }catch{updateReceived({status:'error',message:'Could not download and verify this preview. Check again later.'})}
+}
+function updateAction(cmd){
+ if(!['checkUIOS','applyUIOS','downloadPreview'].includes(cmd))return false;
+ if(isUpdating())return true;
+ if(cmd==='checkUIOS'){
+  if(native){updateReceived({status:'checking',message:'Checking GitHub…'});send('updateUIOS','check')}
+  else previewCheck()
+ }else if(cmd==='downloadPreview'&&!native)previewCheck(true);
+ else if(cmd==='applyUIOS'&&updateInfo.status==='available'){
+  if(!native)downloadHTML(updateInfo);
+  else confirmAction('Install UIOS build '+updateInfo.build+'?','This updates the desktop from enti-i/uios. Save your work. A terminal will open for package and administrator prompts.',()=>{
+   updateReceived({status:'downloading',message:'Preparing verified update…'});send('updateUIOS','install')
+  })
+ }
+ return true
+}
+
+</script><script>'use strict';
 let labSession=false,shellZoom=1,sessionMode=false, deadline=0, desktopItems=get('demoDesktop',[]);
-const settingWords={Display:'monitor resolution brightness scaling scale screen rotation refresh night',Windows:'desktop maximize snap icons',Keyboard:'language input layout',Audio:'speaker microphone volume',Placement:'app launch positions window rules resize tile',Taskbar:'dock tray weather alignment search clock date seconds',Profiles:'save restore theme presets',Effects:'shadows border corners transparency motion',Personalization:'icons style background appearance wallpaper color accent dark taskbar',Connections:'google calendar ai groq assistant',Network:'wifi internet',Accessibility:'motion text contrast'};
+const settingWords={Updates:'GitHub versions download update UIOS upgrade',Display:'monitor resolution brightness scaling scale screen rotation refresh night',Windows:'desktop maximize snap icons',Keyboard:'language input layout',Audio:'speaker microphone volume',Placement:'app launch positions window rules resize tile',Taskbar:'dock tray weather alignment search clock date seconds',Profiles:'save restore theme presets',Effects:'shadows border corners transparency motion',Personalization:'wallpaper weather location flow city icons style background appearance wallpaper color accent dark taskbar',Connections:'google calendar ai groq assistant',Network:'wifi internet',Accessibility:'motion text contrast'};
 const node=id=>{const el=document.createElement('div');el.id=id;document.body.append(el);return el};
 const surface=node('desktopItems'),banner=node('keepScreen');
 banner.hidden=true;
@@ -1739,7 +2070,7 @@ function createDesk(k){
  sync();$('deskName').focus();$('deskName').onkeydown=e=>{if(e.key==='Enter')act('saveDesk:'+k)}
 }
 function homeSettings(){
- return `<div class="hero"><div><h1>UIOS</h1><p>UIDE 4 · ${esc(user)}</p></div>${icon('Start')}</div>`+['Personalization','Taskbar','Profiles','Effects','Display','Windows','Connections','Keyboard','Audio'].map(a=>row(categories[a],a,settingWords[a].split(' ').slice(0,3).join(' · '),tool('settings:'+a,'chevron-right','Open'))).join('')
+ return `<div class="hero"><div><h1>UIOS</h1><p>UIDE 4 · ${esc(user)}</p></div>${icon('Start')}</div>`+['Personalization','Updates','Taskbar','Profiles','Effects','Display','Windows','Connections','Keyboard','Audio'].map(a=>row(categories[a],a,settingWords[a].split(' ').slice(0,3).join(' · '),tool('settings:'+a,'chevron-right','Open'))).join('')
 }
 function zoomPanel(){
  if(!native)return '';
@@ -1953,7 +2284,7 @@ function welcome(){
  const [title,subtitle,label]=pages[welcomeStep];
  const cards=welcomeStep===0?['light','dark'].map(t=>btn('welcomeTheme:'+t,sym(t==='dark'?'moon':'sun',24)+(t==='dark'?'Dark':'Light'),get('dark',false)===(t==='dark')?'chosen':'')).join(''):
  (welcomeStep===1?['Display','Keyboard','Windows','Personalization']:['Calendar','Assistant','Store','Files']).map(a=>btn((welcomeStep===1?'settings:':'app:')+a,(welcomeStep===1?sym(categories[a]):icon(a))+a)).join('');
- content('Welcome').innerHTML=`<div class="stack"><div class="hero intro"><div>${icon('Start')}<h1>${title}</h1><p>${subtitle}</p></div></div><div class="between"><h2>${label}</h2><small>${welcomeStep+1} / 3</small></div><div class="cards">${cards}</div><div class="between">${welcomeStep?btn('welcomeStep:'+(welcomeStep-1),'Back'):btn('finish','Skip setup')}${welcomeStep===2?btn('finish','Get started','primary'):btn('welcomeStep:'+(welcomeStep+1),'Next →','primary')}</div></div>`
+ content('Welcome').innerHTML=`<div class="stack"><div class="hero intro"><div>${icon('Start')}<h1>${title}</h1><p>${subtitle}</p></div></div><div class="between"><h2>${label}</h2><small>${welcomeStep+1} / 3</small></div><div class="cards">${cards}</div>${welcomeStep===0&&flowOn()?row('cloud-sun','Dynamic Flow',flowPlace()&&flowWeather()?flowPlace().name:flowWeather()?'Choose a city for daylight and weather':'Clock only',btn('flowSetup','Set location')):''}<div class="between">${welcomeStep?btn('welcomeStep:'+(welcomeStep-1),'Back'):btn('finish','Skip setup')}${welcomeStep===2?btn('finish','Get started','primary'):btn('welcomeStep:'+(welcomeStep+1),'Next →','primary')}</div></div>`
 }
 storeApps.push(['Thunderbird','org.mozilla.Thunderbird','Email'],['Signal','org.signal.Signal','Messaging'],['Flatseal','com.github.tchx84.Flatseal','Permissions'],['Bottles','com.usebottles.bottles','Windows apps'],['Disk Usage Analyzer','org.gnome.baobab','Disk usage'],['PDF Arranger','com.github.jeromerobert.pdfarranger','Organize PDFs'],['HandBrake','fr.handbrake.ghb','Video conversion'],['Obsidian','md.obsidian.Obsidian','Notes'],['Steam','com.valvesoftware.Steam','Games'],['Spotify','com.spotify.Client','Music']);
 let storeView='Discover',storeQuery='';
@@ -1971,6 +2302,6 @@ function storeApp(){
  };search.oninput()
 }
 applyPrefs();showDesktop();bar();setInterval(tick,200);send('ready');
-if(!native){document.body.classList.add('preview');if(get('welcomed',false))toggle('start');else openApp('Welcome')}
+if(!native){document.body.classList.add('preview');if(get('welcomed',false))toggle('start');else openApp('Welcome');flowStart()}
 
 </script></body></html>

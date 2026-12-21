@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "build": 501,
+  "notes": "Dynamic Flow follows local daylight and weather. Choose a location or city, try the new sky presets and check for UIOS updates from Settings.",
+  "archive": {
+    "bytes": 8195255,
+    "sha256": "de4acc4d6aa67757c70b6b85a22df760409422c6bcaf513ad6bbd518dcd98f60"
+  },
+  "preview": {
+    "bytes": 8580335,
+    "sha256": "c33f5d046b4e17aa9bf644bb9a58d8ce2abbd98e556951b9ad3b9511c42db0f8"
+  }
+}
