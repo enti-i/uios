@@ -24,7 +24,7 @@ for path in "${targets[@]}";do
 done
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-/usr/bin/python3 tools/prism.py "$tmp/UIDE-Prism"
+/usr/bin/python3 tools/auto_cursor.py "$tmp/UIDE-Prism"
 test -s "$tmp/UIDE-Prism/cursors/left_ptr"
 backup=$(sudo mktemp -d /var/backups-uide-XXXXXXXX)
 echo "Backup: $backup"
@@ -84,6 +84,7 @@ sudo touch "$new/.uide-installed" "$new/.orbit-installed"
 changed=1
 sudo install -d "$cursor/cursors"
 sudo install -m644 "$tmp/UIDE-Prism/index.theme" "$cursor/"
+if [[ -f $tmp/UIDE-Prism/CREDITS.txt ]];then sudo install -m644 "$tmp/UIDE-Prism/CREDITS.txt" "$cursor/";fi
 for src in "$tmp/UIDE-Prism/cursors/"*; do
   if [[ -L $src ]];then sudo ln -sfn "$(readlink "$src")" "$cursor/cursors/${src##*/}"
   else sudo install -m644 "$src" "$cursor/cursors/";fi

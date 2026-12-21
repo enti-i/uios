@@ -3,7 +3,7 @@
   <h1>UIOS · UIDE 4</h1>
   <p>Ein Linux-Desktop mit Web-Oberfläche für Arch Linux</p>
   <p><strong>Release Candidate 5</strong> · Wayland · WebKitGTK · Labwc · Sway</p>
-  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-UIDE4-RC5-Drop.tar.gz">RC5 Orbit herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
+  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html">Interaktive Vorschau herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-UIDE4-RC5-Auto.tar.gz">RC5 Orbit herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
 </div>
 
 ![UIDE 4 mit geöffnetem Startmenü und zentrierter Taskleiste](docs/screenshots/start.jpg)
@@ -133,3 +133,5 @@ python3 tools/material.py /Pfad/zum/Dark "${XDG_DATA_HOME:-$HOME/.local/share}/i
 ```
 
 Danach vollständig abmelden und erneut anmelden. Die ursprünglichen CUR- und ANI-Dateien sind separat erhältlich.
+
+Installer und Update erkennen das unveränderte Originalarchiv im entpackten Projektordner oder im Download-Ordner automatisch anhand seiner SHA-256-Prüfsumme. Ohne Archiv bleibt Prism die mitgelieferte Variante. Persönliche Cursor-Overrides haben weiterhin Vorrang.
