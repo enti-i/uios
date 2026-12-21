@@ -180,9 +180,63 @@ def file_peek(path):
             return dict(text=data[:4096].decode('utf-8','replace')+('…' if len(data)>4096 else ''))
     return dict(text='Open in the default app to view this file.')
 
+def scan_usage(token):
+    """Report logical file sizes. Do not follow links or read file contents."""
+    import heapq
+    sizes={}
+    largest=[]
+    total=count=seen=0
+    partial=False
+    limit=time.monotonic()+4
+    pending=[HOME]
+    while pending:
+        path=pending.pop()
+        if seen>=50000 or time.monotonic()>limit:
+            partial=True
+            break
+        try:
+            with os.scandir(path) as entries:
+                for entry in entries:
+                    if seen>=50000 or time.monotonic()>limit:
+                        partial=True
+                        break
+                    seen+=1
+                    if entry.name.startswith('.') or entry.is_symlink():continue
+                    if entry.is_dir(follow_symlinks=False):
+                        pending.append(Path(entry.path))
+                    elif entry.is_file(follow_symlinks=False):
+                        size=entry.stat(follow_symlinks=False).st_size
+                        rel=Path(entry.path).relative_to(HOME)
+                        key=rel.parts[0] if len(rel.parts)>1 else '.'
+                        count+=1
+                        total+=size
+                        sizes[key]=sizes.get(key,0)+size
+                        heapq.heappush(largest,(size,str(rel)))
+                        if len(largest)>20:heapq.heappop(largest)
+        except OSError:partial=True
+    rows=[dict(path=p,name=Path(p).name,size=n) for n,p in sorted(largest,reverse=True)]
+    return dict(id=token,groups=list(sizes.items()),rows=rows,count=count,total=total,partial=partial)
+
+def read_pair(payload):
+    token,paths=payload
+    try:
+        if len(paths)!=2:raise ValueError
+        rows=[]
+        for path in paths:
+            p=local(path)
+            if not p.is_file() or p.suffix.lower() not in ('.md','.txt','.csv','.json','.html','.css','.py','.js','.rs','.log','.toml','.xml','.yaml','.yml','.sh'):raise ValueError
+            with p.open('rb') as f:data=f.read(65537)
+            if len(data)>65536 or b'\x00' in data:raise ValueError
+            rows.append(dict(name=p.name,text=data.decode('utf-8-sig')))
+        return dict(id=token,rows=rows)
+    except (ValueError,OSError):
+        return dict(id=token,error='Select two readable UTF-8 text files of up to 64 KiB each.')
+
 def service(k,v,emit):
     def checked(*args):return invoke(*args,check=True)
-    if k=='latestFiles':emit('latestFiles',latest_files())
+    if k=='usage':emit('usage',scan_usage(v))
+    elif k=='pair':emit('pair',read_pair(v))
+    elif k=='latestFiles':emit('latestFiles',latest_files())
     elif k=='filePeek':
         token,path=v
         try:result=file_peek(path)
@@ -272,6 +326,7 @@ def find_files(v,emit):
                     directory=e.is_dir(follow_symlinks=False)
                     if directory and e.name not in ('node_modules','__pycache__'):pending.append(p)
                     if q in e.name.casefold() and (directory or e.is_file(follow_symlinks=False)):
-                        results.append(dict(path=str(p.relative_to(HOME)),name=e.name,dir=directory))
+                        info=e.stat(follow_symlinks=False)
+                        results.append(dict(path=str(p.relative_to(HOME)),name=e.name,dir=directory,size=0 if directory else info.st_size,mtime=info.st_mtime))
         except OSError:continue
     emit('matches',[token,results,False])

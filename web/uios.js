@@ -215,7 +215,8 @@ function focusApp(){
  content('Focus').innerHTML=`<div class="stack"><div class="hero"><h1 id="remainingFocus">Focus timer</h1>${sym('timer',50)}</div><label>Minutes <input type="number" id="minutes" min="1" max="180" value="25"></label>${btn('focusStart',focusEnd?'Restart':'Start','primary')}${btn('focusStop','Reset')}<small>The timer continues while the desktop is running.</small></div>`;updateFocus()
 }
 function render4(a){
- if(a==='File Search')fileSearch();
+ if(a==='Storage')storageApp();
+ else if(a==='Compare')compareApp();
  else if(a==='Board')projectBoard();
  else if(a==='Workspaces')scenes();
  else if(a==='Calendar')agenda();
@@ -250,7 +251,7 @@ function previewHome(){
  const headline=on?mode:tr('You have a different wallpaper selected.','Ein anderer Hintergrund ist aktiv.');
  const city=loc&&flowWeather()?(loc.name==='Current location'?tr('Current location','Aktueller Standort'):loc.name):tr('Choose a location','Standort wählen');
  const cards='<div class="pv-pages">'+
-  btn('app:Files',sym('folder-open',22)+'<span><b>Files</b><small>'+tr('Explore files','Dateien ansehen')+'</small></span>'+sym('chevron-right',17))+
+  btn('app:Files',sym('folder-open',22)+'<span><b>Files</b><small>'+tr('Search & tools','Suche & Tools')+'</small></span>'+sym('chevron-right',17))+
   btn('flowSetup',sym('map-pin',22)+'<span><b>'+esc(city)+'</b><small>'+tr('Local time & weather','Ortszeit und Wetter')+'</small></span>'+sym('chevron-right',17))+
   btn('settings:Updates',sym('refresh-cw',22)+'<span><b>Updates</b><small>GitHub · enti-i/uios</small></span>'+sym('chevron-right',17))+'</div>';
  const themes=['light','dark'].map(t=>btn('welcomeTheme:'+t,sym(t==='dark'?'moon':'sun',17),

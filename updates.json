@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "build": 502,
-  "notes": "Files: color-coded folders, recent files, pinned places, file type filters, range selection and a preview pane. Open Files directly from the browser welcome screen.",
+  "build": 503,
+  "notes": "Search inside Files with Ctrl+Shift+F, location and type filters. New Storage and Compare apps for folder usage and line-by-line text comparison.",
   "archive": {
-    "bytes": 8203838,
-    "sha256": "401e15ad817b16d996c26e52c91fc91e78ab2e0034396ecbfd313d5b9ae19f74"
+    "bytes": 8209367,
+    "sha256": "054b2d3de3f052b7a669cf83d070a56131dbc175aa24f50c9b0dc5d9f5ce0104"
   },
   "preview": {
-    "bytes": 8599988,
-    "sha256": "68b9731a37db25efaf8beab182bb22c2c48b008c37b401a0cad8de9b4eeb1960",
+    "bytes": 8615346,
+    "sha256": "8c7e4b18276f188021bdc02edb9774adf7954d32344eed662e585c9a232aef96",
     "revision": 0
   }
 }

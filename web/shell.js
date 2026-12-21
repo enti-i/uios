@@ -7,7 +7,7 @@ const save=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}return v};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const glyphs={search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',power:'M12 2v10M6 5a9 9 0 1 0 12 0',wifi:'M2 8q10-9 20 0M5 12q7-6 14 0M9 16q3-3 6 0M12 20h.1',sound:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 5q6 7 0 14',battery:'M2 7h18v10H2zM22 10v4M5 10h10v4H5z',view:'M2 4h14v14H2zM19 7h3v14H8',bt:'M5 6l13 11-6 5V2l6 5L5 18',sun:'M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0M12 1v2M12 21v2M1 12h2M21 12h2',moon:'M20 15Q9 17 9 3A9 9 0 1 0 20 15Z',up:'M5 15l7-7 7 7',bell:'M4 18h16l-2-4V9a6 6 0 1 0-12 0v5zM10 21h4'};
 const g=k=>`<svg class="glyph" viewBox="0 0 24 24"><path d="${glyphs[k]}"/></svg>`;
-const built=['Files','Photos','Media Player','Text Editor','Browser','Notes','Calendar','Terminal','Settings','Calculator','Clock','Tasks','Monitor','Weather','Network','Audio','Bluetooth','Paint','Capture','Office','Store','Welcome','Colors','Convert','Assistant','Focus','World Clock','Text Tools','Board','File Search','Workspaces'];
+const built=['Files','Photos','Media Player','Text Editor','Browser','Notes','Calendar','Terminal','Settings','Calculator','Clock','Tasks','Monitor','Weather','Network','Audio','Bluetooth','Paint','Capture','Office','Store','Welcome','Colors','Convert','Assistant','Focus','World Clock','Text Tools','Board','Storage','Workspaces','Compare'];
 const icon=k=>{const local=built.includes(k)||k==='Start'||k==='File manager';const a=local?null:catalog.find(a=>a.id===k);const key=k;if(local)k=iconPrefix()+(k==='File manager'?'Files':k);const src=local?`icons/${k==='File manager'?'Files':k}.svg`:a?.icon?.startsWith('data:image/png;base64,')?a.icon:'icons/App.svg';return `<img alt="" data-icon="${esc(key)}" src="${esc(src)}">`};
 const isOrbit=w=>/^(org\.uios\.orbit|uide-browser|orbit[.]py)([.]desktop)?$/i.test(w.desktop||w.app||'');
 const isPulse=w=>/^(org\.uios\.pulse|uide-player)([.]desktop)?$/i.test(w.desktop||w.app||'');
@@ -30,6 +30,7 @@ function notify(title,body=''){
 }
 function receive(k,v){
  if(k==='uiUpdate'){updateReceived(v);return}
+ if(k==='usage'){drawUsage(v);return}if(k==='pair'){loadPair(v);return}
  if(k==='matches'){searchResults(v);return}if(event4(k,v))return;
  if(k==='init'){if(v.keyboard)save('keyboardLayout',v.keyboard)}
  if(k==='windows'){
@@ -130,6 +131,7 @@ function picker(){
 
 let since=0,elapsed=0,display='0',operand=null,op='',replace=true;
 function openApp(a){
+ if(a==='File Search'){openApp('Files');return startFind()}
  if(a==='Settings'&&!frames.has(a))settingsPage='Home';
  if(a==='File manager')a='Files';
  counts[a]=(counts[a]||0)+1;save('counts',counts);
@@ -139,7 +141,7 @@ function openApp(a){
  dismiss();
  if(!frames.has(a)){
  const f=document.createElement('article');f.className='window';f.dataset.app=a;
- const w=Math.min(a==='Files'?1030:a==='Calculator'?405:['Calendar','Board','Workspaces','File Search'].includes(a)?790:['Files','Settings','Weather','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?886:670,innerWidth-16),h=Math.min(a==='Files'?684:['Welcome','Calculator','Calendar','Board','Workspaces','File Search','Assistant','Weather','Settings','Files','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?618:490,innerHeight-65);
+ const w=Math.min(a==='Files'?1030:a==='Calculator'?405:['Calendar','Board','Workspaces','Storage','Compare'].includes(a)?790:['Files','Settings','Weather','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?886:670,innerWidth-16),h=Math.min(a==='Files'?684:['Welcome','Calculator','Calendar','Board','Workspaces','Storage','Compare','Assistant','Weather','Settings','Files','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?618:490,innerHeight-65);
  Object.assign(f.style,{left:Math.min(innerWidth-w,(innerWidth-w)/2+frames.size*15)+'px',top:Math.max(4,(innerHeight-h-48)/2)+'px',width:w+'px',height:h+'px'});
  f.innerHTML=`<header>${icon(a)}<strong>${a==='Monitor'?'System Monitor':a}</strong>${btn('min',sym('minus',17),'','Minimize')}${btn('max',sym('square',15),'','Maximize')}${btn('close',sym('x',18),'close','Close')}</header><div class="content"></div>`;
  frames.set(a,f);desk.append(f);wireWindow(f);f.onpointerdown=()=>{if(active!==a)raise(a)};
@@ -185,6 +187,7 @@ function monitor(){
  c.innerHTML=`<div class="stack"><h1>System Monitor</h1>${state.kernel?`<p>Linux ${esc(state.kernel)} · 1 minute load ${state.load}</p>${['ram','disk'].map(k=>`<div class="card between">${k.toUpperCase()} <progress max="100" value="${state[k]}"></progress>${state[k]}%</div>`).join('')}`:'Hardware data requires the desktop session.'}<h2>Native windows</h2>${wins.map(w=>`<div class="between"><span class="clip">${esc(w.title)}</span>${btn('kill:'+w.id,'Close')}</div>`).join('')}</div>`
 }
 function act(cmd){
+ if(utilityAction(cmd))return;
  if(menu==='palette'&&cmd!=='palette')dismiss();if(windowAction(cmd)||extraAction(cmd))return;
  if(flowAction(cmd)||updateAction(cmd)||studioAction(cmd)||act4(cmd))return;
  if(extended(cmd))return;
@@ -201,7 +204,7 @@ function act(cmd){
  case 'dock':if(v===active&&f&&!f.hidden){f.hidden=true;nextActive();dismiss()}else openApp(v);break;
  case 'min':if(!f)break;f.hidden=true;nextActive();dismiss();break;
  case 'max':dismiss();maximize(f);break;
- case 'close':if(!f)break;if(active==='Terminal')endTerminal();storeBox(f);sizeWatch.unobserve(f);f.remove();frames.delete(active);nextActive();dismiss();break;
+ case 'close':if(!f)break;if(active==='Terminal')endTerminal();if(active==='Files')endFind();if(active==='Compare')pairJob++;storeBox(f);sizeWatch.unobserve(f);f.remove();frames.delete(active);nextActive();dismiss();break;
  case 'power':if(!v)toggle('power');else if(v==='Lock'){hideApps();send('system',v)}else fly.innerHTML=`<div class="stack"><h2>${esc(v)}?</h2>${btn('confirm:'+v,v,'primary')}${btn('cancel','Cancel')}</div>`;break;
  case 'confirm':hideApps();send('system',v);break;
  case 'cancel':dismiss();break;
@@ -235,10 +238,12 @@ document.onclick=e=>{
 document.oninput=e=>{const k=e.target.dataset.level;if(k){e.target.nextSibling.value=e.target.value+'%';e.target.title=e.target.value+'%';clearTimeout(e.target.timer);e.target.timer=setTimeout(()=>send(k,+e.target.value),90)}};
 document.onkeydown=e=>{
  if(e.target.closest('.xterm'))return;
+ if(active==='Files'&&!menu&&e.key==='Escape'&&$('findPanel')){endFind();return}
+ if(active==='Files'&&!menu&&e.ctrlKey&&e.key.toLowerCase()==='f'){e.preventDefault();if(e.shiftKey)startFind();else ($('fileQuery')||$('findfiles'))?.select();return}
  if(e.key==='Escape'){if(menu)dismiss();else hideApps()}
  if(menu==='switch'&&e.key==='Tab'){e.preventDefault();cycle()}
  if(e.target.matches('input,textarea,select'))return;
- if(active==='Files'&&!menu)fileKeys(e);
+ if(active==='Files'&&!menu&&!$('findPanel'))fileKeys(e);
  if(active==='Calculator'&&!menu&&!e.ctrlKey&&!e.metaKey){
  const k=({'*':'×','/':'÷','-':'−',Enter:'=',Backspace:'⌫',Delete:'C',',':'.'})[e.key]||e.key;
  if('0123456789.+×÷−=%⌫C'.split('').includes(k)){e.preventDefault();calculate(k)}
@@ -391,14 +396,15 @@ const now=()=>Date.now()/1000;
 let virtual=get('practice',[{path:'Videos',dir:true},...Object.keys({Flow:1,Aurora:1,Ember:1}).map((scene,i)=>({path:'Pictures/'+scene+'.jpg',scene,mtime:now()-[530,8500,26000][i]})),{path:'Documents/Project notes.md',text:'# UIOS\n\nExplore Dynamic Flow, Orbit and Pulse.',mtime:now()-2800},{path:'Downloads/Colors.csv',text:'Sky,#1274ed\nLagoon,#12cbbf',mtime:now()-8000},{path:'Documents',dir:true},{path:'Pictures',dir:true},{path:'Downloads',dir:true},{path:'Music',dir:true},{path:'Documents/Welcome.txt',text:'This is a practice folder. Run the Linux app to browse your home directory.'}]);
 let selection=new Set(),clipFiles=null,historyStack=[],future=[],sortBy=get('fileSort','name'),reverse=get('fileReverse',false),queryFiles='',hiddenFiles=get('hidden',false),gridFiles=get('gridFiles',true),shown=[],locationPath='.';
 const baseName=p=>p.split('/').pop(),parentOf=p=>p.split('/').slice(0,-1).join('/')||'.',joinPath=(p,n)=>p==='.'?n:p+'/'+n;
-const sizeText=n=>n==null?'—':n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+const sizeText=n=>n==null?'—':n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
 const fileSymbol=f=>f.dir?'folder':/\.(jpg|jpeg|webp|png|gif)$/i.test(f.name)?'image':/\.(mp3|wav|flac)$/i.test(f.name)?'music':/\.(mkv|mp4|mov)$/i.test(f.name)?'film':/\.(zip|tar|gz|7z)$/i.test(f.name)?'file-archive':/\.(js|py|html|css|rs)$/i.test(f.name)?'file-code':'file-text';
 function browse(p,record=true){
+ endFind();
  if(record&&p!==files.path){historyStack.push(files.path);future=[]}
  selection.clear();queryFiles='';fileFilter='All';locationPath=p;
  if(p==='.'&&!native)timelineFiles=virtual.filter(f=>!f.dir&&!f.path.split('/').some(v=>v.startsWith('.'))).sort((a,b)=>(b.mtime||0)-(a.mtime||0)).slice(0,8).map(f=>({...f,name:baseName(f.path)}));
  if(native){send('files',p);return}
- files={path:p,items:virtual.filter(f=>parentOf(f.path)===p).map(f=>({...f,name:baseName(f.path),size:f.scene?null:new Blob([f.text||'']).size}))};showFiles()
+ files={path:p,items:virtual.filter(f=>parentOf(f.path)===p).map(f=>({...f,name:baseName(f.path),size:practiceSize(f)}))};showFiles()
 }
 let fileFilter='All',fileAnchor=-1,inspectFiles=false,revealFile='',peekId=0;
 let savedPlaces=get('savedPlaces',[]),timelineFiles=[];
@@ -433,18 +439,20 @@ function showFiles(){
  const pins=savedPlaces.map((p,i)=>'<div class="pinRow">'+place(p,'pin')+tool('unpinDir:'+i,'x','Unpin')+'</div>').join('');
  const tabs=fileTabs.map((t,i)=>'<div class="tabPair '+(tabIndex===i?'chosen':'')+'">'+btn('fileTab:'+i,sym(t==='.'?'house':'folder',15)+'<span class="clip">'+esc(t==='.'?'Home':baseName(t))+'</span>','',t)+(fileTabs.length>1?tool('closeFileTab:'+i,'x','Close tab'):'')+'</div>').join('');
  c.innerHTML=`<div class="split explorer">
- <nav>${place('.','house')}${btn('app:File Search',sym('search',17)+'Find anywhere')}
+ <nav>${place('.','house')}${btn('app:File Search',sym('search',17)+'Search files','', 'Ctrl+Shift+F')}
  ${pins?'<small>Pinned</small>'+pins:''}<small>Places</small>
  ${dirs.map(p=>place(p,folderArt[p]?.[0]||'folder')).join('')}
+ <small>Tools</small>${btn('app:Storage',sym('hard-drive',17)+'Storage')}${btn('app:Compare',sym('file-diff',17)+'Compare')}
  <div class="navEnd">${native?btn('nativeTrash',sym('trash-2',17)+'Trash')+btn('externalFolder',sym('external-link',17)+'Open externally'):'<small>Preview · Local examples</small>'}</div></nav>
  <div class="pane filesPane">
  <div class="tabline">${tabs}${tool('newFileTab','plus','New tab')}</div>
  <div class="row routes">${tool('prevDir','arrow-left','Back')}${tool('nextDir','arrow-right','Forward')}${tool('parent','arrow-up','Up')}${tool('reloadDir','refresh-cw','Reload')}
  <div class="crumbs">${btn('browse:.','Home')}${crumbs.map((n,i)=>sym('chevron-right',14)+btn('browse:'+crumbs.slice(0,i+1).join('/'),esc(n))).join('')}</div>
- <input id="findfiles" type="text" placeholder="Search this folder" aria-label="Search this folder" value="${esc(queryFiles)}"></div>
+ <input id="findfiles" type="text" placeholder="Search this folder" aria-label="Search this folder" value="${esc(queryFiles)}">${tool('wideSearch','search','Search in subfolders · Ctrl+Shift+F')}</div>
  <div class="row filebar"><div id="fileTools"></div><div class="viewTools">${tool('showHidden',hiddenFiles?'eye':'eye-off','Hidden files')}
  ${tool('fileview',gridFiles?'list':'layout-grid','Change view')}<select id="sort" aria-label="Sort"><option value="name">Name</option><option value="size">Size</option><option value="mtime">Modified</option></select>${tool('reverse',reverse?'arrow-up-wide-narrow':'arrow-down-wide-narrow','Reverse sort')}</div></div>
  <div id="filePrompt"></div><div id="kinds"></div><div class="fileBody"><div id="items"></div><section id="filePeek" hidden></section></div><div id="fileFoot" class="between"></div></div></div>`;
+ if(pendingFind)startFind();
  fileDrag(c);$('sort').value=sortBy;$('sort').onchange=e=>{sortBy=save('fileSort',e.target.value);drawFiles()};
  $('findfiles').oninput=e=>{queryFiles=e.target.value;selection.clear();drawFiles()};
  c.querySelector('.crumbs').scrollLeft=99999;
@@ -454,6 +462,7 @@ function showFiles(){
 function fileTools(){
  const n=selection.size,p=[...selection][0],f=shown.find(x=>x.path===p),pin=f?.dir?p:files.path;
  $('fileTools').innerHTML=(n?
+ (n===2&&shown.filter(f=>selection.has(f.path)).every(textCandidate)?btn('comparePair',sym('file-diff',17)+' Compare','newDir'):'')+
  (n===1?tool('openSelected','folder-open','Open')+tool('rename','pencil','Rename')+tool('info','info','Properties'):'')+
  tool('copy','copy','Copy')+tool('cut','scissors','Cut')+tool('trash','trash-2',native?'Move to Trash':'Remove example')
  :btn('create:folder',sym('folder-plus',17)+' Folder','newDir')+tool('create:file','file-plus','New file'))+
@@ -526,6 +535,7 @@ function drawFiles(){
   area.insertAdjacentHTML('beforeend','<section id="lastFiles"></section>');drawLatest()
  }
  area.querySelector('.file.chosen')?.scrollIntoView({block:'nearest'});
+ if(openAfterReveal){const open=selection.has(openAfterReveal);openAfterReveal='';if(open)fileOpen()}
  area.onclick=e=>{
   const b=e.target.closest('.file');
   if(!b){if(!e.target.closest('button')){selection.clear();drawFiles()}return}

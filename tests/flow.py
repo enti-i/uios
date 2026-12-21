@@ -23,7 +23,7 @@ with sync_playwright() as pw:
         if 'geocoding-api' in url:r={'results':[{'name':'Vienna','latitude':48.21,'longitude':16.37,'country':'Austria'}]}
         elif 'api.open-meteo' in url:r=forecast
         elif 'updates.json' in url:
-            r={'schema':1,'build':503,'notes':'Updated UIOS','preview':{'bytes':len(test_html),'sha256':hashlib.sha256(test_html).hexdigest()}}
+            r={'schema':1,'build':504,'notes':'Updated UIOS','preview':{'bytes':len(test_html),'sha256':hashlib.sha256(test_html).hexdigest()}}
         else:return route.fulfill(body=test_html,headers={'Access-Control-Allow-Origin':'*'})
         route.fulfill(json=r,headers={'Access-Control-Allow-Origin':'*'})
     p.route('**/*',lambda route:handle(route) if route.request.url.startswith('https://') else route.continue_())

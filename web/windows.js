@@ -213,26 +213,6 @@ function updateHitboxes(){
 }
 const sizeWatch=new ResizeObserver(updateHitboxes);
 
-let searchJob=0,searchRows=[];
-function fileSearch(){
- const c=content('File Search');
- c.innerHTML=`<div class="stack"><div class="hero"><div><h1>File Search</h1><p>Search names in your home folder</p></div>${sym('search',42)}</div><div class="row wrap"><input type="text" style="flex:1" id="fileQuery" placeholder="Type at least two characters"><select id="searchRoot"><option value=".">Home</option>${places.map(n=>'<option>'+esc(n)+'</option>').join('')}</select>${btn('findNow','Search','primary')}</div><small id="foundCount">Skips hidden folders and symbolic links · up to 150 matches</small><div class="stack" id="foundFiles"></div></div>`;
- $('fileQuery').onkeydown=e=>{if(e.key==='Enter')runSearch()};
- $('fileQuery').focus()
-}
-function runSearch(){
- const q=$('fileQuery').value.trim(),dir=$('searchRoot').value;
- if(q.length<2||q.length>120)return notify('Use 2–120 characters');
- $('foundCount').textContent='Searching…';$('foundFiles').innerHTML='';searchJob++;
- if(native)send('findFiles',[searchJob,q,dir]);
- else searchResults([searchJob,virtual.filter(v=>v.path.toLowerCase().includes(q.toLowerCase())).map(v=>({...v,name:baseName(v.path)})),false])
-}
-function searchResults([id,list,partial]){
- if(id!==searchJob||!$('foundFiles'))return;
- searchRows=list;
- $('foundCount').textContent=list.length+' matches'+(partial?' · partial results, narrow your search':'');
- $('foundFiles').innerHTML=list.map((d,i)=>row(fileSymbol(d),d.name,d.path,tool('locateFile:'+i,'folder-open','Show in Files')+tool('openFound:'+i,'arrow-up-right','Open'))).join('')
-}
 function projectBoard(){
  const items=get('projectCards',[]);
  content('Board').innerHTML=`<div class="stack"><div class="between"><h1>Project board</h1><small>${items.filter(t=>t.stage===2).length} / ${items.length} complete</small></div>
@@ -267,12 +247,7 @@ function scenes(){
 }
 function extraAction(cmd){
  const [k,v]=cmd.split(':');
- if(k==='findNow')runSearch();
- else if(k==='openFound'||k==='locateFile'){
- const d=searchRows[v];if(!d)return true;
- if(k==='openFound'&&!d.dir){if(native&&/\.(jpe?g|png|gif|webp|bmp)$/i.test(d.name))send('photo',d.path);else if(native)act('file:'+d.path);else openApp('Text Editor')}
- else{openApp('Files');browse(k==='locateFile'?parentOf(d.path):d.path)}
- }else if(['addCard','nextCard','backCard','removeCard'].includes(k)){
+ if(['addCard','nextCard','backCard','removeCard'].includes(k)){
  const cards=get('projectCards',[]);
  if(k==='addCard'){
  const title=$('cardTitle').value.trim();if(!title)return true;
