@@ -35,6 +35,37 @@ def extract(raw,out):
                     if lib.archive_read_data_into_fd(a,f.fileno()):raise ValueError(name)
     finally:lib.archive_read_free(a)
 
+
+def retain_material(dest, src=Path('/usr/share/icons/UIDE-Prism')):
+    """Reuse an intact Material theme after the downloaded archive is removed."""
+    from material import mapping, names, credit
+    if not (src/'CREDITS.txt').is_file():
+        return False
+    images={}
+    checksum=hashlib.sha256()
+    for key in sorted(mapping.values()):
+        p=src/'cursors'/key
+        if p.is_symlink() or not p.is_file() or p.stat().st_size>4*1024*1024:
+            return False
+        images[key]=p.read_bytes()
+        checksum.update(hashlib.sha256(images[key]).digest())
+    if checksum.hexdigest()!='e4640552f970d30ed16e0a55e9203b34d416fa01f78b7c8f08b9eeb4a15ace9e':
+        return False
+    # Regenerate aliases from the known mapping, never copy arbitrary links.
+    folder=dest/'cursors'
+    folder.mkdir(parents=True)
+    (dest/'CREDITS.txt').write_text(credit)
+    (dest/'index.theme').write_text('[Icon Theme]\nName=Material Rounded Dark · Arteffect10520\nComment=Animations by Jepri Creations - rosea92\nInherits=Adwaita\n')
+    for key,data in images.items():
+        (folder/key).write_bytes(data)
+        for alias in names.get(key,'').split():
+            (folder/alias).symlink_to(key)
+    for key in ('grab','grabbing'):
+        for alias in [key]+names[key].split():
+            (folder/alias).symlink_to('move')
+    (folder/'question_arrow').symlink_to('help')
+    return True
+
 def install(dest):
     raw=original()
     if raw:
@@ -42,6 +73,8 @@ def install(dest):
             extract(raw,Path(d))
             build(Path(d),dest)
         print('Material Rounded Dark installed. Arteffect10520 / Jepri Creations - rosea92')
+    elif retain_material(dest):
+        print('Keeping the installed Material Rounded Dark cursors.')
     else:
         fallback(dest)
         print('No matching RAR found. Using built-in Prism.')
