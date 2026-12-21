@@ -3,22 +3,28 @@
   <h1>UIOS · UIDE 4</h1>
   <p>Ein Linux-Desktop mit Web-Oberfläche für Arch Linux</p>
   <p><strong>Release Candidate 5</strong> · Wayland · WebKitGTK · Labwc · Sway</p>
-  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html?v=501.1">Vorschau 501.1 herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-501.tar.gz">Build 501 herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
+  <p><a href="https://github.com/enti-i/uios/raw/refs/heads/main/preview.html?v=502.0">Vorschau 502.0 herunterladen</a> · <a href="https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-502.tar.gz">Build 502 herunterladen</a> · <a href="INSTALL.de.md">Installation und Rückkehr zur vorherigen Sitzung</a></p>
 </div>
 
 ![UIDE 4 mit geöffnetem Startmenü und zentrierter Taskleiste](docs/screenshots/start.jpg)
 
 **UIDE** steht für *Unified Interface Desktop Environment*. Die Desktop-Sitzung für UIOS verbindet eine Web-Oberfläche mit nativen Linux-Programmen. Du kannst UIDE auf einem bestehenden System installieren oder die Oberfläche im Browser ausprobieren. RC5 ist experimentell. Eine bootfähige ISO gehört nicht zu diesem Release.
 
-## Dynamisches Flow und Updates · Build 501
+## Files · Build 502
+
+Öffne **Files** über die Taskleiste oder in der HTML-Vorschau direkt über die Startseite. Die farbigen Ordner führen zu deinen Dateien. Ein Klick auf eine Zeile unter **Recently modified** öffnet den zugehörigen Ordner und markiert die Datei. Auf Linux zeigt die Liste bis zu acht Dateien aus dem persönlichen Ordner und den Standardordnern an (jeweils die ersten 1.500 Einträge, ohne Unterordner, versteckte Dateien und symbolische Links). Die Vorschau im Browser arbeitet mit lokalen Beispieldateien.
+
+Mit der **Leertaste** blendest du die Vorschau ein und aus. **Strg+F** sucht im aktuellen Ordner, **Umschalt+Klick** markiert einen Bereich. Wähle einen Ordner und klicke auf die Stecknadel, um ihn in der Seitenleiste zu behalten. Ziehe Dateien auf einen Ordner oder Tab, um sie zu verschieben. Mit gedrückter **Strg**-Taste kopierst du sie.
+
+## Dynamisches Flow und Updates
 
 Flow passt Licht und Farbe an die Tageszeit an. Über **Set location** auf dem Willkommensbildschirm kannst du den Standort einmalig freigeben oder einen Ort eingeben. Die Wetter-App und Flow teilen sich den gewählten Ort. Die Uhrzeit, Sonnenaufgang und Sonnenuntergang richten sich nach dessen Zeitzone. Ohne Ort verwendet Flow die Gerätezeit.
 
 Unter **Settings → Personalization → Dynamic Flow** kannst du Wetter, Standort und Automatik ändern. Probiere dort Sonnenaufgang, Regen, Nebel, Schnee, Gewitter oder Nacht für 30 Sekunden aus. **Live** beendet die Vorschau sofort. Aurora, Ember und eigene Hintergründe bleiben unverändert.
 
-**Settings → Updates → Check for updates** fragt die veröffentlichten Builds aus [enti-i/uios](https://github.com/enti-i/uios) ab. Auf dem Desktop führst du das Update mit **Install update** aus. In der [HTML-Vorschau](https://github.com/enti-i/uios/raw/refs/heads/main/preview.html?v=501.1) wird die neueste geprüfte HTML-Datei heruntergeladen. Die heruntergeladene Datei separat öffnen.
+**Settings → Updates → Check for updates** fragt die veröffentlichten Builds aus [enti-i/uios](https://github.com/enti-i/uios) ab. Auf dem Desktop führst du das Update mit **Install update** aus. In der [HTML-Vorschau](https://github.com/enti-i/uios/raw/refs/heads/main/preview.html?v=502.0) wird die neueste geprüfte HTML-Datei heruntergeladen. Die heruntergeladene Datei separat öffnen.
 
-Wer noch keine Update-Seite hat, entpackt [Build 501](https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-501.tar.gz) und startet im Ordner `UIOS` einmalig `bash update-desktop.sh`. Anschließend vollständig abmelden und erneut anmelden.
+Wer noch keine Update-Seite hat, entpackt [Build 502](https://github.com/enti-i/uios/raw/refs/heads/main/downloads/UIOS-502.tar.gz) und startet im Ordner `UIOS` einmalig `bash update-desktop.sh`. Anschließend vollständig abmelden und erneut anmelden.
 
 ## Dateien und Pulse
 
@@ -61,9 +67,9 @@ Wer die Grafiken selbst erzeugen möchte, führt `bash tools/render-wallpapers.s
 
 ## In einer Minute ausprobieren
 
-Die eigenständige HTML-Datei zeigt beim ersten Öffnen **UIOS · Preview 501.1** und **Dynamic Flow**. Über die Wetterleiste kannst du auch offline direkt ausprobieren, wie der Hintergrund aussieht. **Standort wählen** und **Updates** sind direkt erreichbar. Für bereits heruntergeladene ältere Ausgaben die neue HTML-Datei separat öffnen. Der Linux-Desktop bleibt auf Build 501.
+Die eigenständige HTML-Datei zeigt beim ersten Öffnen **UIOS · Preview 502.0** und **Dynamic Flow**. Über die Wetterleiste kannst du auch offline direkt ausprobieren, wie der Hintergrund aussieht. **Standort wählen** und **Updates** sind direkt erreichbar. Für bereits heruntergeladene ältere Ausgaben die neue HTML-Datei separat öffnen. Über **Files** gelangst du direkt zu den Beispieldateien.
 
-1. [preview.html herunterladen](https://github.com/enti-i/uios/raw/refs/heads/main/preview.html?v=501.1) und lokal in Firefox oder Chromium öffnen. Die GitHub-Dateiansicht führt HTML nicht aus.
+1. [preview.html herunterladen](https://github.com/enti-i/uios/raw/refs/heads/main/preview.html?v=502.0) und lokal in Firefox oder Chromium öffnen. Die GitHub-Dateiansicht führt HTML nicht aus.
 2. Im Willkommensfenster ein Farbschema wählen oder **Skip setup** anklicken.
 3. Im Startmenü **Board** und **Calendar** öffnen. Über **Task View → Tile** beide Fenster nebeneinander anordnen. **Ctrl + Shift + P** öffnet die Befehlssuche, sofern der Browser das Kürzel freigibt.
 

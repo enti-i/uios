@@ -43,11 +43,11 @@ document.documentElement.style.setProperty('--wall','url('+flowURL+')');''')
     scripts.append('<script>'+code+'</script>')
 html=html[:html.index('<link rel=')]+ '<style>'+css+'</style>'+html[html.index('</head>'):]
 html=html.replace("script-src 'self'",'script-src '+' '.join(hashes)).replace('</body>', ''.join(scripts)+'</body>')
-html=html.replace('UIOS · UIDE 4 • WebDE',f'UIOS · Dynamic Flow · Preview {build}.{revision}')
+html=html.replace('UIOS · UIDE 4 • WebDE',f'UIOS · Files · Preview {build}.{revision}')
 (root/'preview.html').write_text(html)
 
 if args.german:
-    german=html.replace('lang="en"','lang="de"',1).replace('<title>UIOS · Dynamic Flow · Preview','<title>UIOS · Dynamic Flow · Vorschau',1)
+    german=html.replace('lang="en"','lang="de"',1).replace('<title>UIOS · Files · Preview','<title>UIOS · Files · Vorschau',1)
     args.german.write_text(german)
 
 if args.refresh_manifest:

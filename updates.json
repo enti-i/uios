@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "build": 501,
-  "notes": "Dynamic Flow follows local daylight and weather. Choose a location or city, try the new sky presets and check for UIOS updates from Settings.",
+  "build": 502,
+  "notes": "Files: color-coded folders, recent files, pinned places, file type filters, range selection and a preview pane. Open Files directly from the browser welcome screen.",
   "archive": {
-    "bytes": 8195255,
-    "sha256": "de4acc4d6aa67757c70b6b85a22df760409422c6bcaf513ad6bbd518dcd98f60"
+    "bytes": 8203838,
+    "sha256": "401e15ad817b16d996c26e52c91fc91e78ab2e0034396ecbfd313d5b9ae19f74"
   },
   "preview": {
-    "bytes": 8586399,
-    "sha256": "ced0df9c7ab75836ef4080144fd0fc5fd2ad0c9700230bc9a814a479c208e2ef",
-    "revision": 1
+    "bytes": 8599988,
+    "sha256": "68b9731a37db25efaf8beab182bb22c2c48b008c37b401a0cad8de9b4eeb1960",
+    "revision": 0
   }
 }

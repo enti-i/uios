@@ -47,7 +47,9 @@ function receive(k,v){
  if(k==='windows'){wins=v;if(menu==='tasks')tasks()}
  if(k==='desktop'){context(v[0],v[1],document.body,v[2]);return}
  if(k==='key'){if(windowKey(v))return;if(built.includes(v)){openApp(v);return}if(v==='switch'&&menu==='switch')cycle();else toggle(v)}
- if(k==='files'){if(native&&v.path!==locationPath)return;files=v;selection.clear();showFiles()}
+ if(k==='filePeek'){showPeek(v);return}
+ if(k==='latestFiles'){timelineFiles=v;drawLatest();return}
+ if(k==='files'){if(native&&v.path!==locationPath)return;files=v;selection.clear();showFiles();if(v.path==='.')send('latestFiles')}
  
  if(k==='places') {places=v;if(frames.has('Files'))showFiles()}
  if(k==='forecast')gotForecast(v);
@@ -137,7 +139,7 @@ function openApp(a){
  dismiss();
  if(!frames.has(a)){
  const f=document.createElement('article');f.className='window';f.dataset.app=a;
- const w=Math.min(a==='Calculator'?405:['Calendar','Board','Workspaces','File Search'].includes(a)?790:['Files','Settings','Weather','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?886:670,innerWidth-16),h=Math.min(['Welcome','Calculator','Calendar','Board','Workspaces','File Search','Assistant','Weather','Settings','Files','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?618:490,innerHeight-65);
+ const w=Math.min(a==='Files'?1030:a==='Calculator'?405:['Calendar','Board','Workspaces','File Search'].includes(a)?790:['Files','Settings','Weather','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?886:670,innerWidth-16),h=Math.min(a==='Files'?684:['Welcome','Calculator','Calendar','Board','Workspaces','File Search','Assistant','Weather','Settings','Files','Terminal','Paint','Network','Bluetooth','Audio','Office','Notes','Store'].includes(a)?618:490,innerHeight-65);
  Object.assign(f.style,{left:Math.min(innerWidth-w,(innerWidth-w)/2+frames.size*15)+'px',top:Math.max(4,(innerHeight-h-48)/2)+'px',width:w+'px',height:h+'px'});
  f.innerHTML=`<header>${icon(a)}<strong>${a==='Monitor'?'System Monitor':a}</strong>${btn('min',sym('minus',17),'','Minimize')}${btn('max',sym('square',15),'','Maximize')}${btn('close',sym('x',18),'close','Close')}</header><div class="content"></div>`;
  frames.set(a,f);desk.append(f);wireWindow(f);f.onpointerdown=()=>{if(active!==a)raise(a)};
@@ -386,26 +388,92 @@ function paintApp(){
  };wipe();c.querySelector('button').click()
 }
 const now=()=>Date.now()/1000;
-let virtual=get('practice',[{path:'Documents',dir:true},{path:'Pictures',dir:true},{path:'Downloads',dir:true},{path:'Music',dir:true},{path:'Documents/Welcome.txt',text:'This is a practice folder. Run the Linux app to browse your home directory.'}]);
-let selection=new Set(),clipFiles=null,historyStack=[],future=[],sortBy='name',reverse=false,queryFiles='',hiddenFiles=get('hidden',false),gridFiles=get('gridFiles',true),shown=[],locationPath='.';
+let virtual=get('practice',[{path:'Videos',dir:true},...Object.keys({Flow:1,Aurora:1,Ember:1}).map((scene,i)=>({path:'Pictures/'+scene+'.jpg',scene,mtime:now()-[530,8500,26000][i]})),{path:'Documents/Project notes.md',text:'# UIOS\n\nExplore Dynamic Flow, Orbit and Pulse.',mtime:now()-2800},{path:'Downloads/Colors.csv',text:'Sky,#1274ed\nLagoon,#12cbbf',mtime:now()-8000},{path:'Documents',dir:true},{path:'Pictures',dir:true},{path:'Downloads',dir:true},{path:'Music',dir:true},{path:'Documents/Welcome.txt',text:'This is a practice folder. Run the Linux app to browse your home directory.'}]);
+let selection=new Set(),clipFiles=null,historyStack=[],future=[],sortBy=get('fileSort','name'),reverse=get('fileReverse',false),queryFiles='',hiddenFiles=get('hidden',false),gridFiles=get('gridFiles',true),shown=[],locationPath='.';
 const baseName=p=>p.split('/').pop(),parentOf=p=>p.split('/').slice(0,-1).join('/')||'.',joinPath=(p,n)=>p==='.'?n:p+'/'+n;
 const sizeText=n=>n==null?'—':n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
 const fileSymbol=f=>f.dir?'folder':/\.(jpg|jpeg|webp|png|gif)$/i.test(f.name)?'image':/\.(mp3|wav|flac)$/i.test(f.name)?'music':/\.(mkv|mp4|mov)$/i.test(f.name)?'film':/\.(zip|tar|gz|7z)$/i.test(f.name)?'file-archive':/\.(js|py|html|css|rs)$/i.test(f.name)?'file-code':'file-text';
 function browse(p,record=true){
  if(record&&p!==files.path){historyStack.push(files.path);future=[]}
- selection.clear();queryFiles='';locationPath=p;
+ selection.clear();queryFiles='';fileFilter='All';locationPath=p;
+ if(p==='.'&&!native)timelineFiles=virtual.filter(f=>!f.dir&&!f.path.split('/').some(v=>v.startsWith('.'))).sort((a,b)=>(b.mtime||0)-(a.mtime||0)).slice(0,8).map(f=>({...f,name:baseName(f.path)}));
  if(native){send('files',p);return}
- files={path:p,items:virtual.filter(f=>parentOf(f.path)===p).map(f=>({...f,name:baseName(f.path),size:f.text?.length||0}))};showFiles()
+ files={path:p,items:virtual.filter(f=>parentOf(f.path)===p).map(f=>({...f,name:baseName(f.path),size:f.scene?null:new Blob([f.text||'']).size}))};showFiles()
+}
+let fileFilter='All',fileAnchor=-1,inspectFiles=false,revealFile='',peekId=0;
+let savedPlaces=get('savedPlaces',[]),timelineFiles=[];
+const folderArt={Documents:['file-text','#428aff'],Downloads:['arrow-down-to-line','#14b695'],Pictures:['image','#9873ed'],Music:['music','#f05d89'],Videos:['film','#ef8039'],Desktop:['monitor','#348dc4']};
+function fileKind(f){
+ if(f.dir)return 'Folders';
+ if(/\.(png|jpe?g|bmp|gif|webp|svg|avif)$/i.test(f.name))return 'Images';
+ if(/\.(mp[34]|mov|m4a|flac|mkv|ogg|wav|webm|avi)$/i.test(f.name))return 'Media';
+ if(/\.(md|txt|docx?|pptx?|xlsx?|od[tps]|pdf|rtf|csv)$/i.test(f.name))return 'Documents';
+ return 'Other'
+}
+function fileArt(f){
+ if(f.dir){
+ const [shape,color]=Object.hasOwn(folderArt,f.name)?folderArt[f.name]:['folder','#f8a627'];
+ return '<i class="folderArt" style="--folder:'+color+'">'+sym(shape,22)+'</i>'
+ }
+ if(!native&&f.scene&&Object.hasOwn(studioScenes,f.scene))return '<img class="shotArt" alt="" src="'+studioScenes[f.scene]+'">';
+ const ext=f.name.includes('.')?f.name.split('.').pop().slice(0,5).toUpperCase():'';
+ return '<i class="docArt '+fileKind(f)+'">'+sym(fileSymbol(f),24)+'<b>'+esc(ext)+'</b></i>'
+}
+function fileTime(t){
+ if(!t)return '';
+ const d=new Date(t*1000);
+ return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString(undefined,{month:'short',day:'numeric',...(d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})})
 }
 function showFiles(){
  const c=content('Files');if(!c)return;
- fileTabs[tabIndex]=files.path;const path=files.path,crumbs=path==='.'?[]:path.split('/');
- const dirs=native?places:['Documents','Downloads','Pictures','Music'];
- c.innerHTML=`<div class="split"><nav><h3>${native?'Places':'Practice files'}</h3>${btn('browse:.',sym('house')+'Home',path==='.'?'chosen':'')}${dirs.map(p=>btn('browse:'+p,sym('folder')+`<span class="clip">${esc(baseName(p))}</span>`,p===path?'chosen':'')).join('')}${native?btn('nativeTrash',sym('trash-2')+'Trash')+btn('externalFolder',sym('external-link')+'Open externally'):''}</nav><div class="pane filesPane"><div class="tabline">${fileTabs.map((t,i)=>btn('fileTab:'+i,t==='.'?'Home':esc(baseName(t)),i===tabIndex?'chosen':'')+tool('closeFileTab:'+i,'x','Close tab')).join('')}${tool('newFileTab','plus','New tab')}</div>
- <div class="row">${tool('prevDir','arrow-left','Back')}${tool('nextDir','arrow-right','Forward')}${tool('parent','arrow-up','Up')}${tool('reloadDir','refresh-cw','Reload')}<div class="crumbs">${btn('browse:.','Home')}${crumbs.map((n,i)=>' › '+btn('browse:'+crumbs.slice(0,i+1).join('/'),esc(n))).join('')}</div><input id="findfiles" type="text" placeholder="Search folder" value="${esc(queryFiles)}"></div>
- <div class="row filebar">${tool('create:folder','folder-plus','New folder')}${tool('create:file','file-plus','New file')}${tool('copy','copy','Copy')}${tool('cut','scissors','Cut')}${tool('paste','clipboard-paste','Paste')}${tool('rename','pencil','Rename')}${tool('trash','trash-2',native?'Move to Trash':'Remove practice file')}${tool('info','info','Properties')}${tool('showHidden',hiddenFiles?'eye':'eye-off','Hidden files')}${tool('fileview',gridFiles?'list':'layout-grid','Change view')}<select id="sort"><option value="name">Name</option><option value="size">Size</option><option value="mtime">Modified</option></select>${tool('reverse','arrow-up-down','Reverse sort')}</div><div id="filePrompt"></div><div id="items"></div><div id="fileFoot" class="between"></div></div></div>`;
- fileDrag(c);$('sort').value=sortBy;$('sort').onchange=e=>{sortBy=e.target.value;drawFiles()};
- $('findfiles').oninput=e=>{queryFiles=e.target.value;selection.clear();drawFiles()};drawFiles()
+ const path=files.path,crumbs=path==='.'?[]:path.split('/');
+ fileTabs[tabIndex]=path;
+ const dirs=native?places:['Documents','Downloads','Pictures','Music','Videos'];
+ const place=(p,i)=>btn('browse:'+p,sym(i,17)+'<span class="clip">'+esc(p==='.'?'Home':baseName(p))+'</span>',p===path?'chosen':'',p);
+ const pins=savedPlaces.map((p,i)=>'<div class="pinRow">'+place(p,'pin')+tool('unpinDir:'+i,'x','Unpin')+'</div>').join('');
+ const tabs=fileTabs.map((t,i)=>'<div class="tabPair '+(tabIndex===i?'chosen':'')+'">'+btn('fileTab:'+i,sym(t==='.'?'house':'folder',15)+'<span class="clip">'+esc(t==='.'?'Home':baseName(t))+'</span>','',t)+(fileTabs.length>1?tool('closeFileTab:'+i,'x','Close tab'):'')+'</div>').join('');
+ c.innerHTML=`<div class="split explorer">
+ <nav>${place('.','house')}${btn('app:File Search',sym('search',17)+'Find anywhere')}
+ ${pins?'<small>Pinned</small>'+pins:''}<small>Places</small>
+ ${dirs.map(p=>place(p,folderArt[p]?.[0]||'folder')).join('')}
+ <div class="navEnd">${native?btn('nativeTrash',sym('trash-2',17)+'Trash')+btn('externalFolder',sym('external-link',17)+'Open externally'):'<small>Preview · Local examples</small>'}</div></nav>
+ <div class="pane filesPane">
+ <div class="tabline">${tabs}${tool('newFileTab','plus','New tab')}</div>
+ <div class="row routes">${tool('prevDir','arrow-left','Back')}${tool('nextDir','arrow-right','Forward')}${tool('parent','arrow-up','Up')}${tool('reloadDir','refresh-cw','Reload')}
+ <div class="crumbs">${btn('browse:.','Home')}${crumbs.map((n,i)=>sym('chevron-right',14)+btn('browse:'+crumbs.slice(0,i+1).join('/'),esc(n))).join('')}</div>
+ <input id="findfiles" type="text" placeholder="Search this folder" aria-label="Search this folder" value="${esc(queryFiles)}"></div>
+ <div class="row filebar"><div id="fileTools"></div><div class="viewTools">${tool('showHidden',hiddenFiles?'eye':'eye-off','Hidden files')}
+ ${tool('fileview',gridFiles?'list':'layout-grid','Change view')}<select id="sort" aria-label="Sort"><option value="name">Name</option><option value="size">Size</option><option value="mtime">Modified</option></select>${tool('reverse',reverse?'arrow-up-wide-narrow':'arrow-down-wide-narrow','Reverse sort')}</div></div>
+ <div id="filePrompt"></div><div id="kinds"></div><div class="fileBody"><div id="items"></div><section id="filePeek" hidden></section></div><div id="fileFoot" class="between"></div></div></div>`;
+ fileDrag(c);$('sort').value=sortBy;$('sort').onchange=e=>{sortBy=save('fileSort',e.target.value);drawFiles()};
+ $('findfiles').oninput=e=>{queryFiles=e.target.value;selection.clear();drawFiles()};
+ c.querySelector('.crumbs').scrollLeft=99999;
+ c.querySelector('.tabPair.chosen')?.scrollIntoView({block:'nearest',inline:'nearest'});
+ drawFiles()
+}
+function fileTools(){
+ const n=selection.size,p=[...selection][0],f=shown.find(x=>x.path===p),pin=f?.dir?p:files.path;
+ $('fileTools').innerHTML=(n?
+ (n===1?tool('openSelected','folder-open','Open')+tool('rename','pencil','Rename')+tool('info','info','Properties'):'')+
+ tool('copy','copy','Copy')+tool('cut','scissors','Cut')+tool('trash','trash-2',native?'Move to Trash':'Remove example')
+ :btn('create:folder',sym('folder-plus',17)+' Folder','newDir')+tool('create:file','file-plus','New file'))+
+ (clipFiles?tool('paste','clipboard-paste','Paste'):'')+
+ (pin!=='.'&&(!n||n===1&&f?.dir)?tool('pinDir',savedPlaces.includes(pin)?'pin-off':'pin',savedPlaces.includes(pin)?'Unpin':'Pin folder'):'')+
+ (n===1?tool('peek','panel-right','Preview · Space'):'');
+}
+function renderPeek(){
+ const box=$('filePeek'),id=++peekId;
+ const f=shown.find(x=>selection.has(x.path));
+ box.hidden=!inspectFiles||selection.size!==1||!f;
+ if(box.hidden){box.innerHTML='';return}
+ box.innerHTML='<div class="between"><b>Preview</b>'+tool('peek','x','Close preview')+'</div><div class="peekIcon">'+fileArt(f)+'</div><strong>'+esc(f.name)+'</strong><small>'+esc(f.dir?'Folder':sizeText(f.size))+' · '+esc(fileTime(f.mtime))+'</small><div id="peekData"></div>'+btn('openSelected','Open','primary');
+ if(native)send('filePeek',[id,f.path]);
+ else showPeek({id,text:f.dir?virtual.filter(i=>parentOf(i.path)===f.path).map(i=>baseName(i.path)).join('\n')||'Empty folder':f.text||''})
+}
+function showPeek(v){
+ const el=$('peekData');if(v.id!==peekId||!el)return;
+ if(v.image){const img=new Image();img.src='data:image/jpeg;base64,'+v.image;el.append(img)}
+ else el.textContent=v.text||''
 }
 function fileDrag(c){
  let paths=null,over=null;
@@ -442,24 +510,56 @@ function fileDrag(c){
 }
 function drawFiles(){
  const area=$('items');if(!area)return;
- shown=files.items.filter(f=>(hiddenFiles||!f.name.startsWith('.'))&&f.name.toLowerCase().includes(queryFiles.toLowerCase())).sort((a,b)=>Number(!!b.dir)-Number(!!a.dir)||(reverse?-1:1)*(sortBy==='name'?a.name.localeCompare(b.name,undefined,{numeric:true}):(a[sortBy]||0)-(b[sortBy]||0)));
+ const list=files.items.filter(f=>(hiddenFiles||!f.name.startsWith('.'))&&f.name.toLowerCase().includes(queryFiles.toLowerCase()));
+ const kinds=['All','Folders','Documents','Images','Media','Other'];
+ const stats=Object.fromEntries(kinds.map(k=>[k,k==='All'?list.length:list.filter(f=>fileKind(f)===k).length]));
+ $('kinds').innerHTML=kinds.filter(k=>stats[k]||k===fileFilter||k==='All').map(k=>btn('filterFiles:'+k,k+' <small>'+stats[k]+'</small>',fileFilter===k?'activeKind':'')).join('');
+ shown=list.filter(f=>fileFilter==='All'||fileKind(f)===fileFilter).sort((a,b)=>Number(!!b.dir)-Number(!!a.dir)||(reverse?-1:1)*(sortBy==='name'?a.name.localeCompare(b.name,undefined,{numeric:true}):(a[sortBy]||0)-(b[sortBy]||0)));
+ if(revealFile){selection=new Set(shown.filter(f=>f.path===revealFile).map(f=>f.path));revealFile=''}
+ fileAnchor=-1;
  area.className=gridFiles?'filegrid':'filelist';
- area.innerHTML=shown.map((f,i)=>`<button draggable="true" class="file ${selection.has(f.path)?'chosen':''}" data-index="${i}" title="${esc(f.name)}">${f.dir?icon('Files'):sym(fileSymbol(f),gridFiles?36:20)}<span class="clip">${esc(f.name)}</span>${gridFiles?'':`<small>${f.dir?'Folder':sizeText(f.size)}</small><small>${f.mtime?new Date(f.mtime*1000).toLocaleDateString():''}</small>`}</button>`).join('')||'<p class="sub">No items here</p>';
- area.onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=shown[+b.dataset.index];if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)selection.clear();if(selection.has(f.path))selection.delete(f.path);else selection.add(f.path);area.querySelectorAll('button').forEach(x=>x.classList.toggle('chosen',selection.has(shown[+x.dataset.index].path)));fileFoot()};
- area.ondblclick=e=>{if(e.target.closest('button'))fileOpen()};
+ area.innerHTML=shown.map((f,i)=>{
+ const start=i===0||shown[i-1].dir!==f.dir;
+ return (start?'<h3 class="fileGroup">'+(f.dir?'Folders':'Files')+'</h3>':'')+`<button draggable="true" class="file ${selection.has(f.path)?'chosen':''}" data-index="${i}" title="${esc(f.name)}">${fileArt(f)}<span class="clip">${esc(f.name)}</span>${gridFiles?'':`<small>${f.dir?'Folder':sizeText(f.size)}</small><small>${esc(fileTime(f.mtime))}</small>`}</button>`
+ }).join('')||'<div class="emptyFiles">'+sym('folder-search',34)+'<b>'+(queryFiles||fileFilter!=='All'?'No matching items':'This folder is empty')+'</b>'+btn(queryFiles||fileFilter!=='All'?'clearFiles':'create:folder',queryFiles||fileFilter!=='All'?'Clear filters':'New folder')+'</div>';
+ if(files.path==='.'&&!queryFiles&&fileFilter==='All'){
+  area.insertAdjacentHTML('beforeend','<section id="lastFiles"></section>');drawLatest()
+ }
+ area.querySelector('.file.chosen')?.scrollIntoView({block:'nearest'});
+ area.onclick=e=>{
+  const b=e.target.closest('.file');
+  if(!b){if(!e.target.closest('button')){selection.clear();drawFiles()}return}
+  const i=+b.dataset.index,f=shown[i];
+  if(!e.ctrlKey&&!e.metaKey)selection.clear();
+  if(e.shiftKey&&fileAnchor>=0){
+   for(let j=Math.min(fileAnchor,i);j<=Math.max(fileAnchor,i);j++)selection.add(shown[j].path)
+  }else{fileAnchor=i;if(selection.has(f.path))selection.delete(f.path);else selection.add(f.path)}
+  area.querySelectorAll('.file').forEach(x=>x.classList.toggle('chosen',selection.has(shown[+x.dataset.index].path)));
+  $('filePrompt').innerHTML='';fileFoot()
+ };
+ area.ondblclick=e=>{if(e.target.closest('.file'))fileOpen()};
  fileFoot()
 }
+function drawLatest(){
+ const area=$('lastFiles');if(!area)return;
+ area.innerHTML=timelineFiles.length?'<h3 class="fileGroup">Recently modified</h3>'+timelineFiles.map((f,i)=>btn('reveal:'+i,fileArt(f)+'<span class="clip">'+esc(f.name)+'</span><small class="clip">'+esc(parentOf(f.path)==='.'?'Home':parentOf(f.path))+'</small><small>'+esc(fileTime(f.mtime))+'</small>','latest',f.path)).join(''):''
+}
 function fileFoot(){
- $('fileFoot').innerHTML=`<small>${shown.length} items · ${selection.size} selected ${clipFiles?'· '+clipFiles.paths.length+' on clipboard':''}</small><div class="row">${selection.size===1?btn('openSelected','Open','primary'):''}${native&&selection.size===1&&/\.(png|jpe?g|webp)$/i.test([...selection][0])?btn('wall:'+[...selection][0],'Set wallpaper'):''}</div>`
+ fileTools();renderPeek();
+ const picked=shown.filter(f=>selection.has(f.path));
+ $('fileFoot').innerHTML=`<small>${shown.length} items${selection.size?' · '+selection.size+' selected'+(picked.every(f=>!f.dir&&f.size!=null)?' · '+sizeText(picked.reduce((n,f)=>n+f.size,0)):''):''} ${clipFiles?'· '+clipFiles.paths.length+' on clipboard':''}</small><div class="row">${selection.size===1?btn('openSelected','Open','primary'):''}${native&&selection.size===1&&/\.(png|jpe?g|webp)$/i.test([...selection][0])?btn('wall:'+[...selection][0],'Set wallpaper'):''}</div>`
 }
 function fileOpen(){
  const p=[...selection][0],f=shown.find(x=>x.path===p);if(!f)return;
  if(f.dir)return browse(p);
  if(native&&/\.(png|jpe?g|webp|gif|bmp)$/i.test(p)){openApp('Photos');send('photo',p);return}
  if(native)return act('file:'+p);
+ if(f.scene)return showNativePhoto({name:f.name,url:studioScenes[f.scene]});
  $('filePrompt').innerHTML=`<div class="card stack"><b>${esc(f.name)}</b><textarea id="practiceText" style="height:84px">${esc(f.text||'')}</textarea>${btn('savePractice','Save')}</div>`
 }
 function fileKeys(e){
+ if(e.ctrlKey&&e.key==='f') {e.preventDefault();$('findfiles')?.focus();return}
+ if(e.key===' '&&selection.size===1){e.preventDefault();act('peek');return}
  let cmd=({'F2':'rename','Delete':'trash','Enter':'openSelected','Backspace':'parent'})[e.key];
  if(e.ctrlKey)cmd=({c:'copy',x:'cut',v:'paste',a:'selectAll',h:'showHidden'})[e.key];
  if(cmd){e.preventDefault();act(cmd)}
@@ -482,7 +582,7 @@ function fileOp(op,name='',folder=files.path,dropped=null){
  virtual=save('practice',temp);browse(files.path,false)
  }catch(e){notify('Files',e.message);return}
  }
- if(op==='paste'&&kind==='cut')clipFiles=null
+ if(op==='paste'&&kind==='cut'){clipFiles=null;if(!native)fileFoot()}
 }
 
 
@@ -584,10 +684,18 @@ function extended(cmd){
  if(officePage==='Write')download('Document',get('writer',''),'txt');
  if(officePage==='Slides')download('Slides','<!doctype html><meta charset="utf-8"><style>body{margin:0}section{white-space:pre-wrap;display:grid;place-items:center;height:100vh;background:#153476;color:white;font:5vw system-ui;break-after:page}</style>'+get('slides',[]).map(s=>'<section>'+esc(s)+'</section>').join(''),'html');
  if(officePage==='Sheets'){const cells=get('cells',{});download('Sheet',Array.from({length:18},(_,y)=>[...'ABCDEFGH'].map(x=>'"'+(cells[x+(y+1)]||'').replace(/^\s*[=+@-]/,m=>"'"+m).replaceAll('"','""')+'"').join(',')).join('\n'),'csv')}break}
+ case 'peek':inspectFiles=!inspectFiles;renderPeek();break;
+ case 'filterFiles':fileFilter=v;selection.clear();drawFiles();break;
+ case 'clearFiles':fileFilter='All';queryFiles='';$('findfiles').value='';selection.clear();drawFiles();break;
+ case 'pinDir':case 'unpinDir':{
+ const path=k==='unpinDir'?savedPlaces[+v]:shown.find(f=>f.dir&&selection.has(f.path))?.path||files.path;
+ if(path&&path!=='.')savedPlaces=save('savedPlaces',savedPlaces.includes(path)?savedPlaces.filter(x=>x!==path):[...savedPlaces,path]);
+ showFiles();break}
+ case 'reveal':{const f=timelineFiles[+v];if(f){revealFile=f.path;inspectFiles=true;browse(parentOf(f.path))}break}
  case 'browse':browse(arg);break;
  case 'newFileTab':tabIndex=fileTabs.push('.')-1;browse('.',false);break;
  case 'fileTab':tabIndex=+v;browse(fileTabs[tabIndex],false);break;
- case 'closeFileTab':if(fileTabs.length>1){fileTabs.splice(+v,1);tabIndex=Math.min(tabIndex,fileTabs.length-1);browse(fileTabs[tabIndex],false)}break;
+ case 'closeFileTab':if(fileTabs.length>1){fileTabs.splice(+v,1);if(+v<tabIndex)tabIndex--;tabIndex=Math.min(tabIndex,fileTabs.length-1);browse(fileTabs[tabIndex],false)}break;
  case 'prevDir':if(historyStack.length){future.push(files.path);browse(historyStack.pop(),false)}break;
  case 'nextDir':if(future.length){historyStack.push(files.path);browse(future.pop(),false)}break;
  case 'parent':browse(parentOf(files.path));break;
@@ -595,7 +703,7 @@ function extended(cmd){
  case 'externalFolder':case 'nativeTrash':hideApps();send(k,files.path);break;
  case 'showHidden':hiddenFiles=save('hidden',!hiddenFiles);showFiles();break;
  case 'fileview':gridFiles=save('gridFiles',!gridFiles);showFiles();break;
- case 'reverse':reverse=!reverse;drawFiles();break;
+ case 'reverse':reverse=save('fileReverse',!reverse);drawFiles();break;
  case 'selectAll':selection=new Set(shown.map(f=>f.path));drawFiles();break;
  case 'openSelected':fileOpen();break;
  case 'copy':case 'cut':if(selection.size){clipFiles={mode:k,paths:[...selection]};fileFoot()}break;
@@ -606,7 +714,7 @@ function extended(cmd){
  case 'rename':case 'create':if(k==='rename'&&selection.size!==1){notify('Select one item');break}
  $('filePrompt').innerHTML=`<div class="row"><input id="filename" type="text" placeholder="Name" value="${esc(k==='rename'?baseName([...selection][0]):'')}">${btn('applyFile:'+(v||k),'Save','primary')}${btn('clearPrompt','Cancel')}</div>`;$('filename').focus();$('filename').onkeydown=e=>{if(e.key==='Enter')act('applyFile:'+(v||k))};break;
  case 'applyFile':fileOp(v,$('filename').value);break;
- case 'savePractice':virtual.find(x=>selection.has(x.path)).text=$('practiceText').value;save('practice',virtual);browse(files.path,false);break;
+ case 'savePractice':Object.assign(virtual.find(x=>selection.has(x.path)),{text:$('practiceText').value,mtime:now()});save('practice',virtual);browse(files.path,false);break;
  default:return false
  }
  return true
@@ -631,7 +739,7 @@ function context(x,y,el,name=null){
  else if(file||el.closest('#items')){
  if(file){const p=shown[+file.dataset.index].path;if(!selection.has(p)){selection=new Set([p]);drawFiles()}}
  else selection.clear();
- opts=file?[['openSelected','folder-open','Open'],['copy','copy','Copy'],['cut','scissors','Cut'],['rename','pencil','Rename'],['info','info','Properties'],['trash','trash-2',native?'Move to Trash':'Remove']]:[['create:folder','folder-plus','New folder'],['create:file','file-plus','New file'],['paste','clipboard','Paste'],['selectAll','list-checks','Select all'],['showHidden','eye','Hidden files'],['reloadDir','refresh-cw','Refresh']]
+ opts=file?[['openSelected','folder-open','Open'],['peek','panel-right','Preview'],...(shown[+file.dataset.index].dir?[['pinDir','pin','Toggle pin']]:[]),['copy','copy','Copy'],['cut','scissors','Cut'],['rename','pencil','Rename'],['info','info','Properties'],['trash','trash-2',native?'Move to Trash':'Remove']]:[['create:folder','folder-plus','New folder'],['create:file','file-plus','New file'],['paste','clipboard','Paste'],['selectAll','list-checks','Select all'],['showHidden','eye','Hidden files'],['reloadDir','refresh-cw','Refresh']]
  }else if(el.matches('input[type=text],textarea')){
  targetText=el;opts=[['textSelect','text-select','Select all'],['textCopy','copy','Copy'],['textCut','scissors','Cut'],['textPaste','clipboard','Paste']]
  }else if(shortcut){

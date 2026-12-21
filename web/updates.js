@@ -1,6 +1,6 @@
 'use strict';
-const UIOS_BUILD=501;
-const PREVIEW_REVISION=1;
+const UIOS_BUILD=502;
+const PREVIEW_REVISION=0;
 const PREVIEW_LABEL=UIOS_BUILD+'.'+PREVIEW_REVISION;
 const UIOS_CHANNEL='https://raw.githubusercontent.com/enti-i/uios/main/';
 let updateInfo={status:'idle',message:'Check for published updates from GitHub.'};

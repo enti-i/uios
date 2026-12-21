@@ -250,6 +250,7 @@ function previewHome(){
  const headline=on?mode:tr('You have a different wallpaper selected.','Ein anderer Hintergrund ist aktiv.');
  const city=loc&&flowWeather()?(loc.name==='Current location'?tr('Current location','Aktueller Standort'):loc.name):tr('Choose a location','Standort wählen');
  const cards='<div class="pv-pages">'+
+  btn('app:Files',sym('folder-open',22)+'<span><b>Files</b><small>'+tr('Explore files','Dateien ansehen')+'</small></span>'+sym('chevron-right',17))+
   btn('flowSetup',sym('map-pin',22)+'<span><b>'+esc(city)+'</b><small>'+tr('Local time & weather','Ortszeit und Wetter')+'</small></span>'+sym('chevron-right',17))+
   btn('settings:Updates',sym('refresh-cw',22)+'<span><b>Updates</b><small>GitHub · enti-i/uios</small></span>'+sym('chevron-right',17))+'</div>';
  const themes=['light','dark'].map(t=>btn('welcomeTheme:'+t,sym(t==='dark'?'moon':'sun',17),

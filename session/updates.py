@@ -10,7 +10,7 @@ import threading
 import urllib.request
 
 CHANNEL='https://raw.githubusercontent.com/enti-i/uios/main/'
-BUILD=501
+BUILD=502
 BASE=Path('/usr/local/lib/uide')
 MAX_PACKAGE=64*1024*1024
 _lock=threading.Lock()

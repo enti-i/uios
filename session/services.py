@@ -138,9 +138,57 @@ def capture(v):
     return str(dest)
 STORE={'org.mozilla.firefox','org.libreoffice.LibreOffice','org.gimp.GIMP','org.videolan.VLC','org.kde.krita','org.inkscape.Inkscape','org.audacityteam.Audacity','com.obsproject.Studio','org.blender.Blender','org.kde.kdenlive'}
 STORE.update(['org.mozilla.Thunderbird', 'org.signal.Signal', 'com.github.tchx84.Flatseal', 'com.usebottles.bottles', 'org.gnome.baobab', 'com.github.jeromerobert.pdfarranger', 'fr.handbrake.ghb', 'md.obsidian.Obsidian', 'com.valvesoftware.Steam', 'com.spotify.Client'])
+def latest_files():
+    """Only direct children of Home and standard places, with a work limit."""
+    import heapq
+    rows=[]
+    for name in ('.','Documents','Downloads','Pictures','Music','Videos','Desktop'):
+        try:
+            root=local(name)
+            with os.scandir(root) as items:
+                for i,item in enumerate(items):
+                    if i>=1500:break
+                    try:
+                        if item.name.startswith('.') or not item.is_file(follow_symlinks=False):continue
+                        s=item.stat(follow_symlinks=False)
+                        rows.append(dict(name=item.name,path=str(Path(item.path).relative_to(HOME)),mtime=s.st_mtime))
+                    except OSError:continue
+        except (ValueError,OSError):continue
+    return heapq.nlargest(8,rows,key=lambda r:r['mtime'])
+
+def file_peek(path):
+    p=local(path)
+    if p.is_dir():
+        import itertools
+        with os.scandir(p) as items:
+            names=[a.name for a in itertools.islice(items,80) if not a.name.startswith('.') and not a.is_symlink()]
+        return dict(text='\n'.join(sorted(names)[:15]) or 'No visible items')
+    if not p.is_file():return {}
+    ext=p.suffix.lower()
+    if ext in ('.jpg','.jpeg','.png','.webp','.gif','.bmp') and p.stat().st_size<=25000000:
+        from PIL import Image,ImageOps
+        from io import BytesIO
+        with Image.open(p) as im:
+            if im.width*im.height>24000000:return dict(text='Image too large for preview')
+            im.thumbnail((520,480))
+            buf=BytesIO()
+            ImageOps.exif_transpose(im).convert('RGB').save(buf,'JPEG',quality=84)
+            return dict(image=base64.b64encode(buf.getvalue()).decode())
+    if ext in ('.md','.txt','.csv','.json','.html','.css','.py','.js','.rs','.log','.toml','.xml','.yaml','.yml','.sh'):
+        with p.open('rb') as stream:data=stream.read(4097)
+        if b'\x00' not in data:
+            return dict(text=data[:4096].decode('utf-8','replace')+('…' if len(data)>4096 else ''))
+    return dict(text='Open in the default app to view this file.')
+
 def service(k,v,emit):
     def checked(*args):return invoke(*args,check=True)
-    if k=='files':emit('files',listing(v))
+    if k=='latestFiles':emit('latestFiles',latest_files())
+    elif k=='filePeek':
+        token,path=v
+        try:result=file_peek(path)
+        except (ValueError,OSError):result=dict(text='Preview unavailable')
+        emit('filePeek',dict(id=token,**result))
+    elif k=='files':emit('files',listing(v))
     elif k=='change':
         try:change(v)
         finally:emit('files',listing(v.get('refresh',v['folder'])))
