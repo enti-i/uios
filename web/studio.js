@@ -41,6 +41,7 @@ function studioPage(page,opt){
 function studioRefresh(){
  const pane=content('Settings')?.querySelector('.pane'),y=pane?.scrollTop||0;
  applyPrefs();showDesktop();
+ if(!native&&content('Welcome'))welcome();
  for(const img of document.querySelectorAll('img[data-icon]'))img.outerHTML=icon(img.dataset.icon);
  if(pane){settings();content('Settings').querySelector('.pane').scrollTop=y}
 }

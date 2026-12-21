@@ -232,8 +232,36 @@ function render4(a){
  }else return false;
  return true
 }
+function previewHome(){
+ const de=flowGerman();
+ const tr=(en,ger)=>de?ger:en;
+ const label=flowDE;
+ const loc=flowPlace();
+ const on=flowOn();
+ const modes=Object.entries(flowSamples).map(([v,i])=>
+  '<button class="sky-pick" data-a="flowDemo:'+v+'" aria-pressed="'+((flowDemo||'Live')===v)+'">'+sym(i,19)+'<span>'+(de?label[v]:v)+'</span></button>').join('');
+ const version='UIOS · Preview '+PREVIEW_LABEL;
+ if(de)frames.get('Welcome').querySelector('header strong').textContent='Willkommen';
+ const hero='<div class="pv-hero"><div class="pv-identity">'+icon('Start')+'<b>'+version+'</b></div>'+
+  '<div><h1>Dynamic Flow</h1><div class="pv-conditions" data-flow-caption>'+esc(flowCaption())+'</div></div></div>';
+ const selector=on?'<div class="pv-controls">'+modes+'</div>':
+  '<div class="pv-tools">'+btn('previewFlow',tr('Turn on Dynamic Flow','Dynamic Flow aktivieren'),'primary')+'</div>';
+ const mode=tr('Try a sky for 30 seconds','Wetter für 30 Sekunden testen');
+ const headline=on?mode:tr('You have a different wallpaper selected.','Ein anderer Hintergrund ist aktiv.');
+ const city=loc&&flowWeather()?(loc.name==='Current location'?tr('Current location','Aktueller Standort'):loc.name):tr('Choose a location','Standort wählen');
+ const cards='<div class="pv-pages">'+
+  btn('flowSetup',sym('map-pin',22)+'<span><b>'+esc(city)+'</b><small>'+tr('Local time & weather','Ortszeit und Wetter')+'</small></span>'+sym('chevron-right',17))+
+  btn('settings:Updates',sym('refresh-cw',22)+'<span><b>Updates</b><small>GitHub · enti-i/uios</small></span>'+sym('chevron-right',17))+'</div>';
+ const themes=['light','dark'].map(t=>btn('welcomeTheme:'+t,sym(t==='dark'?'moon':'sun',17),
+  get('dark',false)===(t==='dark')?'chosen':'',t==='dark'?tr('Dark','Dunkel'):tr('Light','Hell'))).join('');
+ const actions='<div class="pv-tools"><div class="pv-theme">'+themes+'</div><div class="pv-next">'+
+  btn('welcomeStep:1',tr('Setup','Einrichten'))+btn('finish',tr('Open desktop','Zum Desktop')+sym('arrow-right',16),'primary')+'</div></div>';
+ content('Welcome').innerHTML='<div class="pv-home">'+hero+'<div class="pv-section"><div class="between"><strong>'+headline+'</strong>'+
+  btn('settings:Personalization',sym('sliders-horizontal',17),'',tr('Personalization','Anpassen'))+'</div>'+selector+'</div>'+cards+actions+'</div>'
+}
 let welcomeStep=0;
 function welcome(){
+ if(!native&&welcomeStep===0)return previewHome();
  const pages=[['Welcome to UIOS','Meet your desktop, UIDE 4.','Choose a look'],['Your workspace','Make room for what matters.','Set up your desktop'],['Ready to go','Press Super + Space to open Start.','Explore your apps']];
  const [title,subtitle,label]=pages[welcomeStep];
  const cards=welcomeStep===0?['light','dark'].map(t=>btn('welcomeTheme:'+t,sym(t==='dark'?'moon':'sun',24)+(t==='dark'?'Dark':'Light'),get('dark',false)===(t==='dark')?'chosen':'')).join(''):
@@ -256,4 +284,6 @@ function storeApp(){
  };search.oninput()
 }
 applyPrefs();showDesktop();bar();setInterval(tick,200);send('ready');
-if(!native){document.body.classList.add('preview');if(get('welcomed',false))toggle('start');else openApp('Welcome');flowStart()}
+if(!native){document.body.classList.add('preview');const fresh=get('previewSeen','')!==PREVIEW_LABEL;
+ if(get('welcomed',false)&&!fresh)toggle('start');else openApp('Welcome');
+ save('previewSeen',PREVIEW_LABEL);flowStart()}

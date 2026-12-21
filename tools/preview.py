@@ -2,9 +2,16 @@
 from pathlib import Path
 from base64 import b64encode
 from hashlib import sha256
-import json,re
+import argparse,json,re
 root=Path(__file__).resolve().parents[1]
 web=root/'web'
+options=argparse.ArgumentParser()
+options.add_argument('--german',type=Path,help='Export an additional file with German welcome controls')
+options.add_argument('--refresh-manifest',action='store_true',help='Publish only the HTML revision for the current desktop build')
+args=options.parse_args()
+version=(web/'updates.js').read_text()
+build=int(re.search(r'const UIOS_BUILD=(\d+);',version)[1])
+revision=int(re.search(r'const PREVIEW_REVISION=(\d+);',version)[1])
 def data(path,mime):
     return 'data:'+mime+';base64,'+b64encode(path.read_bytes()).decode()
 icons={p.stem:data(p,'image/svg+xml') for p in (web/'icons').glob('*.svg')}
@@ -36,5 +43,21 @@ document.documentElement.style.setProperty('--wall','url('+flowURL+')');''')
     scripts.append('<script>'+code+'</script>')
 html=html[:html.index('<link rel=')]+ '<style>'+css+'</style>'+html[html.index('</head>'):]
 html=html.replace("script-src 'self'",'script-src '+' '.join(hashes)).replace('</body>', ''.join(scripts)+'</body>')
-html=html.replace('UIOS · UIDE 4 • WebDE','UIOS · UIDE 4 RC5 · Interactive preview')
+html=html.replace('UIOS · UIDE 4 • WebDE',f'UIOS · Dynamic Flow · Preview {build}.{revision}')
 (root/'preview.html').write_text(html)
+
+if args.german:
+    german=html.replace('lang="en"','lang="de"',1).replace('<title>UIOS · Dynamic Flow · Preview','<title>UIOS · Dynamic Flow · Vorschau',1)
+    args.german.write_text(german)
+
+if args.refresh_manifest:
+    path=root/'updates.json'
+    manifest=json.loads(path.read_text())
+    if manifest['build']!=build:raise SystemExit('Desktop build differs. Use tools/package-update.py.')
+    raw=(root/'preview.html').read_bytes()
+    digest=sha256(raw).hexdigest()
+    old=manifest['preview']
+    if revision<old.get('revision',0) or (digest!=old['sha256'] and revision==old.get('revision',0)):
+        raise SystemExit('Increment PREVIEW_REVISION before publishing new HTML.')
+    manifest['preview']={'bytes':len(raw),'sha256':digest,'revision':revision}
+    path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')

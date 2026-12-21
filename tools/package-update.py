@@ -27,6 +27,7 @@ with archive.open('wb') as stream,gzip.GzipFile(filename='',mode='wb',fileobj=st
             if not path or path.startswith(('downloads/','.git')) or path in ('updates.json','preview.html'):continue
             package.add(path,arcname='UIOS/'+path,filter=normalize,recursive=False)
 manifest={'schema':1,'build':build,'notes':notes,'archive':metadata(archive),'preview':metadata(Path('preview.html'))}
+manifest['preview']['revision']=int(re.search(r'const PREVIEW_REVISION=(\d+);',Path('web/updates.js').read_text())[1])
 Path('updates.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+'\n')
 (out/'SHA256SUMS').write_text(''.join(f"{metadata(p)['sha256']}  {p.name}\n" for p in sorted(out.glob('*.tar.gz'))))
 print(archive,manifest['archive'])

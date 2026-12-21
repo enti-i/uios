@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://raw.githubusercontent.com https://api.open-meteo.com https://geocoding-api.open-meteo.com; script-src 'sha256-raNZubQWxfOGIEJDSKnCwkjjzlCE4UQbMYtalROlZ/E=' 'sha256-S9GBJn648gNtgZvHdNdYvjJ5F5/hnDYKGUKgdsSPGiU=' 'sha256-Q93YpTG1pIKODbDDalXPOibXbuuNEFy9OJxOZDX0gd4=' 'sha256-BhjuRlAFJg8le2sFzUWwp5XeYYCIE+Qhiqgr5nsSY4I=' 'sha256-zH3v8rrUGHVy7aeZb4Nft6daBWLHlRMtSbkVxErvk5Q=' 'sha256-oXOacdESY6xJtl4dD1VVPuHtTpMBPrYjXqOpXDEgAZ4=' 'sha256-XWHFAGft3qZkgr9UyFf5RrGWif9JYOM9PNUv2ZBebGw=' 'sha256-gpgOsR+a6Vj1e6WoaOWjR7GNn6bK+jz92an4ddzpp34=' 'sha256-IIGkYpAe2OmQsd25b18A7P/kvmkb8RVI9bXywVwzbto=' 'sha256-U806ZfZ/M13jeAh+GYdERuVrvZOwhJAKf5Z+Hi7T7B0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
-<title>UIOS · UIDE 4 RC5 · Interactive preview</title><style>:root {
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://raw.githubusercontent.com https://api.open-meteo.com https://geocoding-api.open-meteo.com; script-src 'sha256-raNZubQWxfOGIEJDSKnCwkjjzlCE4UQbMYtalROlZ/E=' 'sha256-S9GBJn648gNtgZvHdNdYvjJ5F5/hnDYKGUKgdsSPGiU=' 'sha256-Q93YpTG1pIKODbDDalXPOibXbuuNEFy9OJxOZDX0gd4=' 'sha256-BhjuRlAFJg8le2sFzUWwp5XeYYCIE+Qhiqgr5nsSY4I=' 'sha256-Mp4xEbZo+KLk50zGTB8/5yf+NF1CfxjXnNLStDlzdDA=' 'sha256-oXOacdESY6xJtl4dD1VVPuHtTpMBPrYjXqOpXDEgAZ4=' 'sha256-dSEjzVEnq0lUu0lCmjntLnpg1Rn25Jh6EiCWf6emww4=' 'sha256-TMTcFYfXBreP1q3t/DGZ7i1ZIDT3/RfstSLYfhwT9Xg=' 'sha256-rgQ7/VEMkj/6y9nKDZ1BFo1qi4bkDmxW0G9/rcaBYDU=' 'sha256-crogL537G0AwOTGsajggg43CprGdk1v1NPwX5OTLTfo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>UIOS · Dynamic Flow · Preview 501.1</title><style>:root {
  color-scheme:dark; --accent:#60cdff; --bg:#1b202b; --fg:#f6f8ff; --sub:#bdc6da;
  --acrylic:rgba(25,31,45,.92); --stroke:rgba(255,255,255,.09);
  --tile:#ffffff0b; --hover:#ffffff18; --shadow:0 20px 60px #01041666,0 3px 12px #01041635;
@@ -293,6 +293,32 @@ body.preview:before{content:"";position:fixed;inset:0;background:var(--atmos) ce
 .update-card progress{accent-color:var(--accent);width:100%}
 .update-offer{padding:16px;border:1px solid var(--stroke);border-radius:9px;line-height:1.5}
 .update-offer button{align-self:flex-start}
+
+/* The standalone welcome page previews the actual wallpaper controls. */
+.pv-home{display:flex;flex-direction:column;gap:15px;min-height:100%}
+.pv-hero{min-height:205px;flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;color:white;border:1px solid #fff3;border-radius:12px;padding:21px 26px 26px;gap:20px;background:linear-gradient(105deg,#071536d6,#11265c63 57%,transparent 93%),var(--atmos) center/cover,var(--wall) center 48%/cover}
+.pv-hero h1{font-size:clamp(30px,7cqw,48px);font-weight:620;letter-spacing:-.05em;line-height:1.04}
+.pv-identity,.pv-tools,.pv-next,.pv-theme{display:flex;align-items:center;gap:8px}
+.pv-identity img{width:29px;height:29px}
+.pv-identity b{font-size:14px;letter-spacing:-.02em;font-weight:550}
+.pv-conditions{margin-top:10px;font-size:14px;line-height:1.4;color:#edf6ff;font-variant-numeric:tabular-nums}
+.pv-section .between button{padding:6px 9px;background:transparent;color:var(--accent)}
+.pv-section .between button:hover{background:var(--hover)}
+.pv-section .between{margin-bottom:7px}
+.pv-controls{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.pv-controls button{padding:11px 1px;flex-direction:column;font-size:11px;gap:7px;border-radius:8px;border:1px solid var(--stroke)}
+.pv-controls button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--highlight)}
+.pv-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pv-pages button{padding:15px 14px;gap:13px;border-radius:9px;border:1px solid var(--stroke);text-align:left}
+.pv-pages button>svg:first-child{color:var(--accent);flex:none}
+.pv-pages button>span{display:flex;flex:1;flex-direction:column;gap:4px;overflow-wrap:anywhere;min-width:0}
+.pv-pages b{font-weight:560}
+.pv-tools{justify-content:space-between;flex-wrap:wrap}
+.pv-theme{gap:3px;background:var(--tile);border-radius:8px;padding:3px;border:1px solid var(--stroke)}
+.pv-theme button{padding:7px 11px;background:transparent}
+.pv-theme button.chosen{color:var(--accent);background:var(--bg)}
+.pv-next button{min-height:39px;border-radius:6px}
+@container(max-width:570px){.pv-controls{grid-template-columns:repeat(5,1fr)}.pv-pages{grid-template-columns:1fr}.pv-home{gap:10px}.pv-pages button{padding:10px}.pv-hero{min-height:156px;padding:16px}.pv-next button{padding-inline:9px}}
 
 /**
  * Copyright (c) 2014 The xterm.js authors. All rights reserved.
@@ -713,7 +739,7 @@ function results(){
  const recommended=list.slice().sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0));
  const rec=recent.map(p=>btn('file:'+p,icon('Files')+`<span class="clip">${esc(p.split('/').pop())}<br><small>Recent file</small></span>`,'entry')).concat(recommended.map(a=>btn('app:'+a.id,icon(a.id)+`<span class="clip">${esc(a.name)}<br><small>${counts[a.id]?'Opened '+counts[a.id]+' times':'Get started'}</small></span>`,'entry')));
  const pages=Math.ceil(list.length/18);
- res.innerHTML=`<div class="between"><h2>Pinned <small style="font-size:11px;opacity:.65">UIOS · UIDE 4 RC5</small></h2>${btn('all','All apps  ›')}</div><div class="grid">${list.slice(page*18,page*18+18).map(a=>item(a,true)).join('')}</div><div class="pages">${pages>1?btn('prev','⌃')+`<small>${page+1}</small>`+btn('next','⌄'):''}</div><div class="between"><h2>Recommended</h2>${btn('more',more?'Less':'More  ›')}</div><div class="list">${rec.slice(0,more?14:6).join('')}</div>`
+ res.innerHTML=`<div class="between"><h2>Pinned <small style="font-size:11px;opacity:.65">UIOS · ${native?'UIDE 4 RC5':'Preview '+PREVIEW_LABEL}</small></h2>${btn('all','All apps  ›')}</div><div class="grid">${list.slice(page*18,page*18+18).map(a=>item(a,true)).join('')}</div><div class="pages">${pages>1?btn('prev','⌃')+`<small>${page+1}</small>`+btn('next','⌄'):''}</div><div class="between"><h2>Recommended</h2>${btn('more',more?'Less':'More  ›')}</div><div class="list">${rec.slice(0,more?14:6).join('')}</div>`
 }
 function power(){fly.innerHTML='<div class="stack"><h2>Power</h2>'+['Lock','Sleep','Restart','Shut down','Log out'].map(a=>btn('power:'+a,a)).join('')+'</div>'}
 function overflow(){fly.innerHTML='<div class="stack"><h2>System</h2>'+['Network','Bluetooth','Audio','Monitor','Settings'].map(a=>item({id:a,name:a})).join('')+'</div>'}
@@ -920,7 +946,7 @@ function settings(a='Settings'){
  if(page==='Accessibility')html=opt('reduce','activity','Reduce motion','Disable shell transitions')+opt('big','type','Larger text','Increase base text size')+opt('contrast','contrast','High contrast','Strengthen outlines and text')+opt('mono','palette','Grayscale','Desaturate the web interface');
  if(page==='Notifications')html=opt('longToast','clock','Longer banners','Keep messages visible for eight seconds')+row('bell-off','Do not disturb','Keep history without toast banners',toggleBtn('toggle:dnd',dnd))+row('bell','Notification history',alerts.length+' messages',btn('clearHistory','Clear all'));
  if(page==='Privacy')html=row('history','Recent files & launches','Clear recommendations and usage counts',btn('forget','Clear'))+row('map-pin','Weather location','Remove saved city and cached forecast',btn('forgetWeather','Forget'))+row('shield','Local data','Notes and tasks stay on this device. Weather sync checks Open-Meteo every 30 minutes while Dynamic Flow and a location are enabled.');
- if(page==='About')html=`<div class="brand">${icon('Start')}<h1>UIOS · UIDE 4 RC5</h1></div>`+row('user','Account',user)+row('cpu','Platform',state.kernel?'Linux '+state.kernel:'Browser preview')+row('monitor','Graphics','Web interface · '+(native?'WebKitGTK':'browser'))+row('shapes','Icons','UIDE + Lucide · ISC license')+btn('app:Monitor','System Monitor');
+ if(page==='About')html=`<div class="brand">${icon('Start')}<h1>UIOS · ${native?'UIDE 4 RC5':'Preview '+PREVIEW_LABEL}</h1></div>`+row('user','Account',user)+row('cpu','Platform',state.kernel?'Linux '+state.kernel:'Browser preview')+row('monitor','Graphics','Web interface · '+(native?'WebKitGTK':'browser'))+row('shapes','Icons','UIDE + Lucide · ISC license')+btn('app:Monitor','System Monitor');
  if(page==='Icons')html=`<input type="text" placeholder="Search ${Object.keys(symbolPaths).length} symbols" id="iconSearch"><div class="symbols"></div>`;
  c.innerHTML=`<div class="split">${a==='Settings'?`<nav><div class="row identity">${icon('Start')}<b>${esc(user)}</b></div><input id="findSetting" type="text" placeholder="Find a setting">${Object.entries(categories).map(([k,i])=>btn('settings:'+k,sym(i)+k,k===page?'chosen':'')).join('')}</nav>`:''}<div class="pane stack"><h1>${page}</h1>${html}</div></div>`;
  if(a==='Settings'){
@@ -1612,6 +1638,7 @@ function studioPage(page,opt){
 function studioRefresh(){
  const pane=content('Settings')?.querySelector('.pane'),y=pane?.scrollTop||0;
  applyPrefs();showDesktop();
+ if(!native&&content('Welcome'))welcome();
  for(const img of document.querySelectorAll('img[data-icon]'))img.outerHTML=icon(img.dataset.icon);
  if(pane){settings();content('Settings').querySelector('.pane').scrollTop=y}
 }
@@ -1825,13 +1852,18 @@ function flowPaint(){
  const base='url("'+studioScenes[sceneName()]+'")';
  root.style.setProperty('--wall',base);
  root.dataset.flow=on?model.phase:'Off';root.dataset.sky=on?model.effect:'';
- const status=document.querySelector('[data-flow-caption]');
- if(status)status.textContent=flowCaption(model);
+ document.querySelectorAll('[data-flow-caption]').forEach(status=>status.textContent=flowCaption(model));
 }
+const flowGerman=()=>!native&&(document.documentElement.lang==='de'||navigator.language?.startsWith('de'));
+const flowDE={Live:'Live',Sunrise:'Morgen',Day:'Tag',Sunset:'Abend',Night:'Nacht',Rain:'Regen',Snow:'Schnee',Fog:'Nebel',Storm:'Gewitter',Clouds:'Wolkig',Cloudy:'Bedeckt',Clear:'Klar'};
 function flowCaption(m=flowNow()){
- if(!flowOn())return 'Original wallpaper';
+ const de=flowGerman();
+ if(!flowOn())return de?'Originalbild':'Original wallpaper';
  const time=String(Math.floor(m.minute/60)).padStart(2,'0')+':'+String(m.minute%60).padStart(2,'0');
- return [flowDemo?'Preview':time,m.phase,m.effect,flowDemo?'':m.fresh?flowPlace().name:flowWeather()&&flowPlace()?'Offline · clock only':'Clock only'].filter(Boolean).join(' · ')
+ const clock=de?'Nur Uhrzeit':'Clock only';
+ const place=de&&flowPlace()?.name==='Current location'?'Aktueller Standort':flowPlace()?.name;
+ const desc=m.fresh?place:flowWeather()&&flowPlace()?'Offline · '+clock:clock;
+ return [flowDemo?(de?'Vorschau':'Preview'):time,de?flowDE[m.phase]:m.phase,de?flowDE[m.effect]:m.effect,flowDemo?'':desc].filter(Boolean).join(' · ')
 }
 function flowForm(){
  return '<div class="geo-entry"><div class="geo-row">'+btn('flowLocate',sym('locate-fixed',17)+' Use location')+
@@ -1864,6 +1896,7 @@ function flowDialog(){
 }
 function flowRefreshUI(){
  flowPaint();
+ if(!native&&content('Welcome'))welcome();
  if(settingsPage==='Personalization'&&content('Settings')){
   const pane=content('Settings').querySelector('.pane'),scroll=pane?.scrollTop;
   settings();if(scroll)content('Settings').querySelector('.pane').scrollTop=scroll
@@ -1885,7 +1918,7 @@ function flowStart(){
  flowPoll();setInterval(flowPoll,60000);
  window.addEventListener('online',()=>{flowRetry=0;flowPoll()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)flowPoll()});
- if(flowOn()&&flowWeather()&&!flowPlace()&&get('welcomed',false)&&!get('flowAsked',false)){
+ if(flowOn()&&flowWeather()&&!flowPlace()&&get('welcomed',false)&&!content('Welcome')&&!get('flowAsked',false)){
   save('flowAsked',true);flowDialog()
  }
 }
@@ -1907,7 +1940,9 @@ function locateFlow(){
 }
 function flowAction(cmd){
  const [k,v]=cmd.split(':');
- if(k==='flowSetup')flowDialog();
+ if(k==='previewFlow'&&!native){
+  save('dynamicFlow',true);switchScene('Flow');studioRefresh();welcome()
+ }else if(k==='flowSetup')flowDialog();
  else if(k==='flowLocate')locateFlow();
  else if(k==='flowSearch'){
   const name=(document.querySelector('#fly [data-flow-city]')||content('Settings')?.querySelector('[data-flow-city]'))?.value.trim();
@@ -1963,7 +1998,7 @@ async function requestWeather(city,source='weather'){
   if(source==='flow')save('flowWeather',true);
   save('flowAsked',true);save('city',place.name);
   gotForecast({city:place,data},auto);flowStatus='Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · Open-Meteo';
-  if(!auto){flowExample('Live');flowRefreshUI();if(menu==='flowSetup')dismiss();if(content('Welcome'))welcome()}
+  if(!auto){flowExample('Live');flowRefreshUI();if(menu==='flowSetup')dismiss();if(native&&content('Welcome'))welcome()}
   else status(flowStatus);
  }catch{
   if(job!==climateJob)return;
@@ -1974,6 +2009,8 @@ async function requestWeather(city,source='weather'){
 
 </script><script>'use strict';
 const UIOS_BUILD=501;
+const PREVIEW_REVISION=1;
+const PREVIEW_LABEL=UIOS_BUILD+'.'+PREVIEW_REVISION;
 const UIOS_CHANNEL='https://raw.githubusercontent.com/enti-i/uios/main/';
 let updateInfo={status:'idle',message:'Check for published updates from GitHub.'};
 let checkedAt=get('uiosChecked',0);
@@ -1982,10 +2019,10 @@ function updatesPage(){
  const u=updateInfo,busy=isUpdating(),preview=!native,offer=u.status==='available';
  const graphic=busy?'loader-circle':u.status==='current'||u.status==='installed'?'circle-check':u.status==='error'?'circle-alert':offer?'download':'refresh-cw';
  const check='<button class="primary" data-a="checkUIOS" '+(busy||u.status==='installed'?'disabled':'')+'>'+sym('refresh-cw',16)+'Check for updates</button>';
- return '<section class="update-hero">'+icon('Start')+'<div><strong>UIOS</strong><span>UIDE 4 · Build '+UIOS_BUILD+(preview?' · Browser preview':' · Desktop')+'</span></div></section>'+
+ return '<section class="update-hero">'+icon('Start')+'<div><strong>UIOS</strong><span>UIDE 4 · Build '+UIOS_BUILD+(preview?' · Preview '+PREVIEW_LABEL:' · Desktop')+'</span></div></section>'+
  '<div class="update-card '+(busy?'busy':'')+'"><div class="geo-row">'+sym(graphic,28)+'<div class="update-text" role="status"><strong>'+esc(u.message)+'</strong><small>'+(checkedAt?'Last checked '+esc(new Date(checkedAt).toLocaleString()):'No checks yet')+'</small></div></div>'+
  (busy?'<progress aria-label="Update progress"></progress>':'')+
- (offer?'<div class="update-offer"><b>Build '+u.build+' · '+(u.size/1048576).toFixed(1)+' MiB</b><p>'+esc(u.notes)+'</p>'+btn('applyUIOS',sym('download',16)+(preview?'Download new preview':'Install update'),'primary')+'</div>':'')+
+ (offer?'<div class="update-offer"><b>'+(preview?'Preview '+u.build+'.'+u.revision:'Build '+u.build)+' · '+(u.size/1048576).toFixed(1)+' MiB</b><p>'+esc(u.notes)+'</p>'+btn('applyUIOS',sym('download',16)+(preview?'Download new preview':'Install update'),'primary')+'</div>':'')+
  '<div class="geo-row">'+check+(preview&&!busy&&!offer?btn('downloadPreview',sym('download',16)+' Latest preview'):'')+'</div></div>'+
  row('git-branch','Stable channel','GitHub · enti-i/uios · main')+
  row(preview?'globe':'shield-check',preview?'Preview updates':'Installation',preview?'The browser downloads a verified HTML file. Open it to try the latest build. No system files change.':'UIOS verifies the published SHA-256 checksum. Confirm installation in the terminal, then sign out and back in.')+
@@ -2004,26 +2041,28 @@ async function previewManifest(){
  const v=await r.json(),p=v.preview;
  if(v.schema!==1||!Number.isSafeInteger(v.build)||v.build<1||v.build>99999999||typeof v.notes!=='string'||v.notes.length>700||
     !Number.isInteger(p?.bytes)||p.bytes<=0||p.bytes>32*1024*1024||!/^[a-f0-9]{64}$/.test(p.sha256))throw Error();
- return {build:v.build,size:p.bytes,digest:p.sha256,notes:v.notes}
+ const revision=Number.isSafeInteger(p.revision)&&p.revision>=0?p.revision:0;
+ return {build:v.build,revision,size:p.bytes,digest:p.sha256,notes:p.notes||v.notes}
 }
 async function previewCheck(download=false){
  updateReceived({status:'checking',message:'Checking GitHub…'});
  try{
   const result=await previewManifest();
-  if(download&&result.build>=UIOS_BUILD)return downloadHTML(result);
-  updateReceived(result.build>UIOS_BUILD?{...result,status:'available',message:'A new preview is available.'}:{status:'current',message:'Your preview is up to date.'})
+  const newer=result.build>UIOS_BUILD||(result.build===UIOS_BUILD&&result.revision>PREVIEW_REVISION);
+  if(download&&(newer||result.build===UIOS_BUILD&&result.revision===PREVIEW_REVISION))return downloadHTML(result);
+  updateReceived(newer?{...result,status:'available',message:'A new preview is available.'}:{status:'current',message:'Your preview is up to date.'})
  }catch{updateReceived({status:'error',message:'GitHub unavailable. Check your connection and try again.'})}
 }
 async function downloadHTML(info){
  updateReceived({status:'downloading',message:'Downloading preview from GitHub…'});
  try{
-  const response=await fetch(UIOS_CHANNEL+'preview.html',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(65000)});
+  const response=await fetch(UIOS_CHANNEL+'preview.html?v='+info.build+'.'+info.revision,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(65000)});
   if(!response.ok)throw Error();
   const data=await response.arrayBuffer();
   const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
   if(data.byteLength!==info.size||sha!==info.digest)throw Error();
   const link=document.createElement('a');
-  link.href=URL.createObjectURL(new Blob([data],{type:'text/html'}));link.download='UIOS-'+info.build+'-Preview.html';
+  link.href=URL.createObjectURL(new Blob([data],{type:'text/html'}));link.download='UIOS-Flow-'+info.build+'.'+info.revision+'.html';
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
   updateReceived({status:'downloaded',message:'Preview verified. Open the downloaded HTML file.'})
  }catch{updateReceived({status:'error',message:'Could not download and verify this preview. Check again later.'})}
@@ -2278,8 +2317,36 @@ function render4(a){
  }else return false;
  return true
 }
+function previewHome(){
+ const de=flowGerman();
+ const tr=(en,ger)=>de?ger:en;
+ const label=flowDE;
+ const loc=flowPlace();
+ const on=flowOn();
+ const modes=Object.entries(flowSamples).map(([v,i])=>
+  '<button class="sky-pick" data-a="flowDemo:'+v+'" aria-pressed="'+((flowDemo||'Live')===v)+'">'+sym(i,19)+'<span>'+(de?label[v]:v)+'</span></button>').join('');
+ const version='UIOS · Preview '+PREVIEW_LABEL;
+ if(de)frames.get('Welcome').querySelector('header strong').textContent='Willkommen';
+ const hero='<div class="pv-hero"><div class="pv-identity">'+icon('Start')+'<b>'+version+'</b></div>'+
+  '<div><h1>Dynamic Flow</h1><div class="pv-conditions" data-flow-caption>'+esc(flowCaption())+'</div></div></div>';
+ const selector=on?'<div class="pv-controls">'+modes+'</div>':
+  '<div class="pv-tools">'+btn('previewFlow',tr('Turn on Dynamic Flow','Dynamic Flow aktivieren'),'primary')+'</div>';
+ const mode=tr('Try a sky for 30 seconds','Wetter für 30 Sekunden testen');
+ const headline=on?mode:tr('You have a different wallpaper selected.','Ein anderer Hintergrund ist aktiv.');
+ const city=loc&&flowWeather()?(loc.name==='Current location'?tr('Current location','Aktueller Standort'):loc.name):tr('Choose a location','Standort wählen');
+ const cards='<div class="pv-pages">'+
+  btn('flowSetup',sym('map-pin',22)+'<span><b>'+esc(city)+'</b><small>'+tr('Local time & weather','Ortszeit und Wetter')+'</small></span>'+sym('chevron-right',17))+
+  btn('settings:Updates',sym('refresh-cw',22)+'<span><b>Updates</b><small>GitHub · enti-i/uios</small></span>'+sym('chevron-right',17))+'</div>';
+ const themes=['light','dark'].map(t=>btn('welcomeTheme:'+t,sym(t==='dark'?'moon':'sun',17),
+  get('dark',false)===(t==='dark')?'chosen':'',t==='dark'?tr('Dark','Dunkel'):tr('Light','Hell'))).join('');
+ const actions='<div class="pv-tools"><div class="pv-theme">'+themes+'</div><div class="pv-next">'+
+  btn('welcomeStep:1',tr('Setup','Einrichten'))+btn('finish',tr('Open desktop','Zum Desktop')+sym('arrow-right',16),'primary')+'</div></div>';
+ content('Welcome').innerHTML='<div class="pv-home">'+hero+'<div class="pv-section"><div class="between"><strong>'+headline+'</strong>'+
+  btn('settings:Personalization',sym('sliders-horizontal',17),'',tr('Personalization','Anpassen'))+'</div>'+selector+'</div>'+cards+actions+'</div>'
+}
 let welcomeStep=0;
 function welcome(){
+ if(!native&&welcomeStep===0)return previewHome();
  const pages=[['Welcome to UIOS','Meet your desktop, UIDE 4.','Choose a look'],['Your workspace','Make room for what matters.','Set up your desktop'],['Ready to go','Press Super + Space to open Start.','Explore your apps']];
  const [title,subtitle,label]=pages[welcomeStep];
  const cards=welcomeStep===0?['light','dark'].map(t=>btn('welcomeTheme:'+t,sym(t==='dark'?'moon':'sun',24)+(t==='dark'?'Dark':'Light'),get('dark',false)===(t==='dark')?'chosen':'')).join(''):
@@ -2302,6 +2369,8 @@ function storeApp(){
  };search.oninput()
 }
 applyPrefs();showDesktop();bar();setInterval(tick,200);send('ready');
-if(!native){document.body.classList.add('preview');if(get('welcomed',false))toggle('start');else openApp('Welcome');flowStart()}
+if(!native){document.body.classList.add('preview');const fresh=get('previewSeen','')!==PREVIEW_LABEL;
+ if(get('welcomed',false)&&!fresh)toggle('start');else openApp('Welcome');
+ save('previewSeen',PREVIEW_LABEL);flowStart()}
 
 </script></body></html>

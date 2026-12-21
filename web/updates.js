@@ -1,5 +1,7 @@
 'use strict';
 const UIOS_BUILD=501;
+const PREVIEW_REVISION=1;
+const PREVIEW_LABEL=UIOS_BUILD+'.'+PREVIEW_REVISION;
 const UIOS_CHANNEL='https://raw.githubusercontent.com/enti-i/uios/main/';
 let updateInfo={status:'idle',message:'Check for published updates from GitHub.'};
 let checkedAt=get('uiosChecked',0);
@@ -8,10 +10,10 @@ function updatesPage(){
  const u=updateInfo,busy=isUpdating(),preview=!native,offer=u.status==='available';
  const graphic=busy?'loader-circle':u.status==='current'||u.status==='installed'?'circle-check':u.status==='error'?'circle-alert':offer?'download':'refresh-cw';
  const check='<button class="primary" data-a="checkUIOS" '+(busy||u.status==='installed'?'disabled':'')+'>'+sym('refresh-cw',16)+'Check for updates</button>';
- return '<section class="update-hero">'+icon('Start')+'<div><strong>UIOS</strong><span>UIDE 4 · Build '+UIOS_BUILD+(preview?' · Browser preview':' · Desktop')+'</span></div></section>'+
+ return '<section class="update-hero">'+icon('Start')+'<div><strong>UIOS</strong><span>UIDE 4 · Build '+UIOS_BUILD+(preview?' · Preview '+PREVIEW_LABEL:' · Desktop')+'</span></div></section>'+
  '<div class="update-card '+(busy?'busy':'')+'"><div class="geo-row">'+sym(graphic,28)+'<div class="update-text" role="status"><strong>'+esc(u.message)+'</strong><small>'+(checkedAt?'Last checked '+esc(new Date(checkedAt).toLocaleString()):'No checks yet')+'</small></div></div>'+
  (busy?'<progress aria-label="Update progress"></progress>':'')+
- (offer?'<div class="update-offer"><b>Build '+u.build+' · '+(u.size/1048576).toFixed(1)+' MiB</b><p>'+esc(u.notes)+'</p>'+btn('applyUIOS',sym('download',16)+(preview?'Download new preview':'Install update'),'primary')+'</div>':'')+
+ (offer?'<div class="update-offer"><b>'+(preview?'Preview '+u.build+'.'+u.revision:'Build '+u.build)+' · '+(u.size/1048576).toFixed(1)+' MiB</b><p>'+esc(u.notes)+'</p>'+btn('applyUIOS',sym('download',16)+(preview?'Download new preview':'Install update'),'primary')+'</div>':'')+
  '<div class="geo-row">'+check+(preview&&!busy&&!offer?btn('downloadPreview',sym('download',16)+' Latest preview'):'')+'</div></div>'+
  row('git-branch','Stable channel','GitHub · enti-i/uios · main')+
  row(preview?'globe':'shield-check',preview?'Preview updates':'Installation',preview?'The browser downloads a verified HTML file. Open it to try the latest build. No system files change.':'UIOS verifies the published SHA-256 checksum. Confirm installation in the terminal, then sign out and back in.')+
@@ -30,26 +32,28 @@ async function previewManifest(){
  const v=await r.json(),p=v.preview;
  if(v.schema!==1||!Number.isSafeInteger(v.build)||v.build<1||v.build>99999999||typeof v.notes!=='string'||v.notes.length>700||
     !Number.isInteger(p?.bytes)||p.bytes<=0||p.bytes>32*1024*1024||!/^[a-f0-9]{64}$/.test(p.sha256))throw Error();
- return {build:v.build,size:p.bytes,digest:p.sha256,notes:v.notes}
+ const revision=Number.isSafeInteger(p.revision)&&p.revision>=0?p.revision:0;
+ return {build:v.build,revision,size:p.bytes,digest:p.sha256,notes:p.notes||v.notes}
 }
 async function previewCheck(download=false){
  updateReceived({status:'checking',message:'Checking GitHub…'});
  try{
   const result=await previewManifest();
-  if(download&&result.build>=UIOS_BUILD)return downloadHTML(result);
-  updateReceived(result.build>UIOS_BUILD?{...result,status:'available',message:'A new preview is available.'}:{status:'current',message:'Your preview is up to date.'})
+  const newer=result.build>UIOS_BUILD||(result.build===UIOS_BUILD&&result.revision>PREVIEW_REVISION);
+  if(download&&(newer||result.build===UIOS_BUILD&&result.revision===PREVIEW_REVISION))return downloadHTML(result);
+  updateReceived(newer?{...result,status:'available',message:'A new preview is available.'}:{status:'current',message:'Your preview is up to date.'})
  }catch{updateReceived({status:'error',message:'GitHub unavailable. Check your connection and try again.'})}
 }
 async function downloadHTML(info){
  updateReceived({status:'downloading',message:'Downloading preview from GitHub…'});
  try{
-  const response=await fetch(UIOS_CHANNEL+'preview.html',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(65000)});
+  const response=await fetch(UIOS_CHANNEL+'preview.html?v='+info.build+'.'+info.revision,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(65000)});
   if(!response.ok)throw Error();
   const data=await response.arrayBuffer();
   const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
   if(data.byteLength!==info.size||sha!==info.digest)throw Error();
   const link=document.createElement('a');
-  link.href=URL.createObjectURL(new Blob([data],{type:'text/html'}));link.download='UIOS-'+info.build+'-Preview.html';
+  link.href=URL.createObjectURL(new Blob([data],{type:'text/html'}));link.download='UIOS-Flow-'+info.build+'.'+info.revision+'.html';
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
   updateReceived({status:'downloaded',message:'Preview verified. Open the downloaded HTML file.'})
  }catch{updateReceived({status:'error',message:'Could not download and verify this preview. Check again later.'})}

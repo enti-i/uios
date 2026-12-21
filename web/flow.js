@@ -85,13 +85,18 @@ function flowPaint(){
  const base='url("'+studioScenes[sceneName()]+'")';
  root.style.setProperty('--wall',base);
  root.dataset.flow=on?model.phase:'Off';root.dataset.sky=on?model.effect:'';
- const status=document.querySelector('[data-flow-caption]');
- if(status)status.textContent=flowCaption(model);
+ document.querySelectorAll('[data-flow-caption]').forEach(status=>status.textContent=flowCaption(model));
 }
+const flowGerman=()=>!native&&(document.documentElement.lang==='de'||navigator.language?.startsWith('de'));
+const flowDE={Live:'Live',Sunrise:'Morgen',Day:'Tag',Sunset:'Abend',Night:'Nacht',Rain:'Regen',Snow:'Schnee',Fog:'Nebel',Storm:'Gewitter',Clouds:'Wolkig',Cloudy:'Bedeckt',Clear:'Klar'};
 function flowCaption(m=flowNow()){
- if(!flowOn())return 'Original wallpaper';
+ const de=flowGerman();
+ if(!flowOn())return de?'Originalbild':'Original wallpaper';
  const time=String(Math.floor(m.minute/60)).padStart(2,'0')+':'+String(m.minute%60).padStart(2,'0');
- return [flowDemo?'Preview':time,m.phase,m.effect,flowDemo?'':m.fresh?flowPlace().name:flowWeather()&&flowPlace()?'Offline · clock only':'Clock only'].filter(Boolean).join(' · ')
+ const clock=de?'Nur Uhrzeit':'Clock only';
+ const place=de&&flowPlace()?.name==='Current location'?'Aktueller Standort':flowPlace()?.name;
+ const desc=m.fresh?place:flowWeather()&&flowPlace()?'Offline · '+clock:clock;
+ return [flowDemo?(de?'Vorschau':'Preview'):time,de?flowDE[m.phase]:m.phase,de?flowDE[m.effect]:m.effect,flowDemo?'':desc].filter(Boolean).join(' · ')
 }
 function flowForm(){
  return '<div class="geo-entry"><div class="geo-row">'+btn('flowLocate',sym('locate-fixed',17)+' Use location')+
@@ -124,6 +129,7 @@ function flowDialog(){
 }
 function flowRefreshUI(){
  flowPaint();
+ if(!native&&content('Welcome'))welcome();
  if(settingsPage==='Personalization'&&content('Settings')){
   const pane=content('Settings').querySelector('.pane'),scroll=pane?.scrollTop;
   settings();if(scroll)content('Settings').querySelector('.pane').scrollTop=scroll
@@ -145,7 +151,7 @@ function flowStart(){
  flowPoll();setInterval(flowPoll,60000);
  window.addEventListener('online',()=>{flowRetry=0;flowPoll()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)flowPoll()});
- if(flowOn()&&flowWeather()&&!flowPlace()&&get('welcomed',false)&&!get('flowAsked',false)){
+ if(flowOn()&&flowWeather()&&!flowPlace()&&get('welcomed',false)&&!content('Welcome')&&!get('flowAsked',false)){
   save('flowAsked',true);flowDialog()
  }
 }
@@ -167,7 +173,9 @@ function locateFlow(){
 }
 function flowAction(cmd){
  const [k,v]=cmd.split(':');
- if(k==='flowSetup')flowDialog();
+ if(k==='previewFlow'&&!native){
+  save('dynamicFlow',true);switchScene('Flow');studioRefresh();welcome()
+ }else if(k==='flowSetup')flowDialog();
  else if(k==='flowLocate')locateFlow();
  else if(k==='flowSearch'){
   const name=(document.querySelector('#fly [data-flow-city]')||content('Settings')?.querySelector('[data-flow-city]'))?.value.trim();
@@ -223,7 +231,7 @@ async function requestWeather(city,source='weather'){
   if(source==='flow')save('flowWeather',true);
   save('flowAsked',true);save('city',place.name);
   gotForecast({city:place,data},auto);flowStatus='Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · Open-Meteo';
-  if(!auto){flowExample('Live');flowRefreshUI();if(menu==='flowSetup')dismiss();if(content('Welcome'))welcome()}
+  if(!auto){flowExample('Live');flowRefreshUI();if(menu==='flowSetup')dismiss();if(native&&content('Welcome'))welcome()}
   else status(flowStatus);
  }catch{
   if(job!==climateJob)return;

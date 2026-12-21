@@ -291,3 +291,29 @@ body.preview:before{content:"";position:fixed;inset:0;background:var(--atmos) ce
 .update-card progress{accent-color:var(--accent);width:100%}
 .update-offer{padding:16px;border:1px solid var(--stroke);border-radius:9px;line-height:1.5}
 .update-offer button{align-self:flex-start}
+
+/* The standalone welcome page previews the actual wallpaper controls. */
+.pv-home{display:flex;flex-direction:column;gap:15px;min-height:100%}
+.pv-hero{min-height:205px;flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;color:white;border:1px solid #fff3;border-radius:12px;padding:21px 26px 26px;gap:20px;background:linear-gradient(105deg,#071536d6,#11265c63 57%,transparent 93%),var(--atmos) center/cover,var(--wall) center 48%/cover}
+.pv-hero h1{font-size:clamp(30px,7cqw,48px);font-weight:620;letter-spacing:-.05em;line-height:1.04}
+.pv-identity,.pv-tools,.pv-next,.pv-theme{display:flex;align-items:center;gap:8px}
+.pv-identity img{width:29px;height:29px}
+.pv-identity b{font-size:14px;letter-spacing:-.02em;font-weight:550}
+.pv-conditions{margin-top:10px;font-size:14px;line-height:1.4;color:#edf6ff;font-variant-numeric:tabular-nums}
+.pv-section .between button{padding:6px 9px;background:transparent;color:var(--accent)}
+.pv-section .between button:hover{background:var(--hover)}
+.pv-section .between{margin-bottom:7px}
+.pv-controls{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.pv-controls button{padding:11px 1px;flex-direction:column;font-size:11px;gap:7px;border-radius:8px;border:1px solid var(--stroke)}
+.pv-controls button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--highlight)}
+.pv-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pv-pages button{padding:15px 14px;gap:13px;border-radius:9px;border:1px solid var(--stroke);text-align:left}
+.pv-pages button>svg:first-child{color:var(--accent);flex:none}
+.pv-pages button>span{display:flex;flex:1;flex-direction:column;gap:4px;overflow-wrap:anywhere;min-width:0}
+.pv-pages b{font-weight:560}
+.pv-tools{justify-content:space-between;flex-wrap:wrap}
+.pv-theme{gap:3px;background:var(--tile);border-radius:8px;padding:3px;border:1px solid var(--stroke)}
+.pv-theme button{padding:7px 11px;background:transparent}
+.pv-theme button.chosen{color:var(--accent);background:var(--bg)}
+.pv-next button{min-height:39px;border-radius:6px}
+@container(max-width:570px){.pv-controls{grid-template-columns:repeat(5,1fr)}.pv-pages{grid-template-columns:1fr}.pv-home{gap:10px}.pv-pages button{padding:10px}.pv-hero{min-height:156px;padding:16px}.pv-next button{padding-inline:9px}}
